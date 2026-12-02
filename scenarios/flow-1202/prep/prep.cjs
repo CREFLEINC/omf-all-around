@@ -18,16 +18,18 @@
  */
 const { randomBytes, scrypt } = require('node:crypto');
 const { readFileSync, writeFileSync, existsSync, chmodSync } = require('node:fs');
-const { join } = require('node:path');
+const { join, resolve } = require('node:path');
 
 const DIR = __dirname;
 const ROOT = join(DIR, '..', '..', '..'); // omf-all-around
 const BASE = process.env.API_BASE ?? 'http://localhost:3340/api';
 const DB_NAME = process.env.FLOW_DB ?? 'omf_mes_flow';
 if (DB_NAME === 'omf_mes') throw new Error('원본 DB(omf_mes)에는 쓰지 않는다. 복사본 이름을 FLOW_DB 로 준다');
-const SRV = [process.env.SRV, join(ROOT, 'omf-mes-server')].find((d) => d && existsSync(join(d, 'node_modules/@prisma/client')));
+// 상대경로로 줘도 require 가 이 파일 기준으로 풀지 않게 절대경로로 바꾼다. 저장소 옆 폴더(../omf-mes-server)도 찾는다.
+const SRV = [process.env.SRV, join(ROOT, 'omf-mes-server'), join(ROOT, '..', 'omf-mes-server')]
+  .filter(Boolean).map((d) => resolve(d)).find((d) => existsSync(join(d, 'node_modules/@prisma/client')));
 if (!SRV) throw new Error('서버 코드를 못 찾았다. SRV=<omf-mes-server 경로> 로 주고, 그 폴더에서 pnpm install 을 먼저 한다');
-const SRV_ENV = process.env.SRV_ENV ?? join(ROOT, 'omf-mes-server', '.env');
+const SRV_ENV = resolve(process.env.SRV_ENV ?? join(SRV, '.env'));
 
 function loadEnv() {
   const env = {};
