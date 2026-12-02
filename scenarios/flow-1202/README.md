@@ -6,8 +6,8 @@
 
 - Node.js·pnpm, 로컬 PostgreSQL(원본 개발 DB `omf_mes` 가 이미 있는 PC).
 - 이 저장소(`omf-all-around`) 아래에 서버·클라 클론:
-  - `omf-all-around/omf-mes-server` — `origin/main` (`52c7d122` 이후)
-  - `omf-all-around/omf-mes-client` — `origin/main` (`b91e164e` 이후)
+  - `omf-all-around/omf-mes-server` — `origin/main` (`c98a2944` 이후)
+  - `omf-all-around/omf-mes-client` — `origin/main` (`815a8d20` 이후)
 - 서버 `.env`(`omf-mes-server/.env`) — 평소 개발용 그대로. **DB 이름만 시험 복사본으로 바꿔 띄운다**(아래 2).
 
 > 원칙: 시험은 **복사 DB `omf_mes_flow`** 에서만 한다. 원본 `omf_mes` 에는 쓰지 않는다(prep 스크립트도 원본 이름이면 멈춘다).
