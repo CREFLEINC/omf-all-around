@@ -5,6 +5,11 @@
 !/docs/
 /docs/*
 !/docs/verification-artifact-guide.md
+!/scenarios/
+/scenarios/*
+!/scenarios/flow-1202/
+/scenarios/flow-1202/prep/login.local.md
+/scenarios/flow-1202/prep/last-run.*
 
 **/.DS_Store
 **/.env
