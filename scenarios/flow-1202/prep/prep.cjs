@@ -10,7 +10,7 @@
  *   SRV_ENV(기본 omf-all-around/omf-mes-server/.env)에서 읽고 DB 이름만 바꾼다.
  * - 공장: PLANT_ID(기본 2).
  * - 한 번만 만드는 기준정보(이름 머리 「흐름시험」, 코드 머리 VFL-): 생산 창고(위치 2칸)·현장 창고·공정 2개(가공·조립)·
- *   라인·작업자·관리웹 계정 vflow·POP 단말 3대(017 단말 분리: A 작업 시작 / B 자재 투입·반납 / C 실적·완료·마감)·PDA 1대.
+ *   라인·작업자·관리웹 계정 vflow·POP 단말 3대(시험에서 맡는 일: A 작업 시작 / B 자재 투입·반납 / C 실적·완료·마감 — #402 이후 기능은 모두 켬)·PDA 1대.
  * - 실행할 때마다 새 접미사로 품목(자재 A·B, 완제품)·BOM·Routing(10 가공 스캔 켬 → 20 조립 스캔 끔)·계획·
  *   자재 LOT 재고·W/O 2개를 만들고 W/O 를 앱 API(:release)로 배포한다(→ 출고 요청·피킹 지시서 생김).
  * - 결과: prep/last-run.md(볼 값) · prep/last-run.json(리허설용) · prep/login.local.md(로그인 값·단말 등록 코드, 600).
@@ -117,12 +117,15 @@ async function masters() {
     await p.user_data_scope.create({ data: { app_user_id: m.user.app_user_id, business_unit_id: plant.business_unit_id, plant_id: PLANT } });
   }
 
-  // 단말 — 017 단말 분리. 두 공정 모두 같은 역할.
+  // 단말 — 두 공정 모두 배정. omf-all-around#402 1단계부터 단말은 공정만 고르고 배정한 공정에서는 모든 기능을 쓴다
+  // (서버도 배정 줄의 기능을 늘 모두 켠다). A·B·C 는 시험에서 맡는 일만 나눈 이름이다 — 기능을 막지 않는다.
   const now = new Date();
+  const ALL = { can_start_work: true, can_complete_work: true, can_close_work_order: true, can_input_material: true, can_input_result: true,
+    can_input_inspection: true, can_print_label: true, can_cancel_input: true, can_return_material: true };
   const roles = {
-    A: { label: '작업 시작', flags: { can_start_work: true, can_close_work_order: false } },
-    B: { label: '자재 투입·반납', flags: { can_input_material: true, can_cancel_input: true, can_return_material: true, can_close_work_order: false } },
-    C: { label: '실적·완료·마감', flags: { can_input_result: true, can_print_label: true, can_input_inspection: true, can_complete_work: true, can_close_work_order: true } },
+    A: { label: '작업 시작', flags: ALL },
+    B: { label: '자재 투입·반납', flags: ALL },
+    C: { label: '실적·완료·마감', flags: ALL },
   };
   m.pops = {};
   for (const [k, role] of Object.entries(roles)) {

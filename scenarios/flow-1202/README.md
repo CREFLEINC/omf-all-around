@@ -92,6 +92,8 @@ MOBILE_API_PROXY_TARGET=http://localhost:3340 VITE_API_BASE_URL=/api pnpm --filt
 | POP C — 실적·완료·마감 | http://localhost:5382 (B 와 같은 서버, 주소만 달라 브라우저가 따로 저장 → 따로 등록) |
 | PDA | http://127.0.0.1:5384 (개발자 도구 휴대폰 크기 390×844) |
 
+> POP A·B·C 의 이름은 시험에서 맡는 일이다. CREFLEINC/omf-all-around#402 1단계부터 POP 단말은 배정한 공정에서 모든 기능을 쓰므로 어느 단말로 해도 막히지 않는다.
+
 ## 4. 시험 데이터 만들기
 
 서버가 떠 있는 상태에서 `omf-all-around` 폴더에서:
