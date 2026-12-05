@@ -1,0 +1,270 @@
+<title>OMF-MES 매뉴얼 초안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — 검토용 문서
+   IDEA 사내 업무 매뉴얼의 교정쇄: 왼쪽 목차, 오른쪽 원고
+   PICTURE 첫 화면의 B-1~B-9 업무 흐름 띠(장으로 바로 가기)
+   COLOUR 흰 바탕, 짙은 먹, 차분한 파랑 하나, 검토 메모는 옅은 노랑
+   TYPE Noto Sans KR 800 제목 + Noto Sans KR 본문
+   LAYOUT 노트북: 머리띠 전폭, 아래 왼쪽 고정 목차 + 본문 / 휴대폰: 목차 접고 본문 한 줄 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181d,#e7e9ee);--muted:light-dark(#5b616e,#a3a9b6);--line:light-dark(#dfe2e8,#2c3038);--blue:light-dark(#1f4fd1,#8fb0ff);--band:light-dark(#eef2fb,#182033);--note:light-dark(#fff7dc,#2b2614);--noteline:light-dark(#e8cf7a,#6b5a22);--fig:#ffffff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:var(--blue)}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);padding-block:clamp(28px,4vw,52px) 28px;border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 10px}
+.lede{font-size:17px;margin:0 0 22px;max-width:62ch;color:var(--muted)}
+.flow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.step{display:flex;flex-direction:column;gap:2px;padding:10px 10px 12px;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--blue);text-decoration:none;color:var(--ink);font-weight:500;font-size:14px;line-height:1.3;border-radius:4px}
+.step:hover{border-color:var(--blue)}
+.step .no{font-size:13px;color:var(--blue);font-weight:700}
+.legend{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1240px;margin:0 auto;padding-block:32px 80px}
+nav.side{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:14px;line-height:1.45}
+nav.side ul{list-style:none;margin:0 0 18px;padding:0}
+nav.side li a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--line);color:var(--ink);text-decoration:none}
+nav.side li a:hover{border-left-color:var(--blue);color:var(--blue)}
+.nav-part{margin:0 0 6px;font-weight:700;font-size:15px}
+.nav-part a{color:var(--ink);text-decoration:none}
+main{max-width:920px}
+.part+.part{margin-top:72px;padding-top:40px;border-top:3px solid var(--ink)}
+.part-title{font-size:34px;line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 20px}
+h3{font-size:24px;line-height:1.25;margin:44px 0 12px;letter-spacing:-.01em}
+h4{font-size:19px;margin:30px 0 10px}
+h3,h4{scroll-margin-top:16px}
+p,li{max-width:70ch}
+ul,ol{padding-left:22px}
+li{margin:3px 0}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--band);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;margin:14px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+tbody tr:hover{background:var(--band)}
+.note{background:var(--note);border-left:4px solid var(--noteline);padding:10px 16px;margin:16px 0;font-size:15px}
+.note p{margin:4px 0}
+.diagram{margin:18px 0 22px;background:var(--fig);border:1px solid var(--line);border-radius:6px;padding:16px;overflow-x:auto;color:#16181d}
+.diagram pre.mermaid{margin:0;text-align:center;font-size:14px}
+pre.code{background:var(--band);padding:14px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace}
+.mobile-nav{display:none}
+@media(max-width:1000px){.flow{grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr))}.layout{grid-template-columns:minmax(0,1fr);gap:0}nav.side{display:none}.mobile-nav{display:block;margin:0 0 24px;border:1px solid var(--line);border-radius:6px;padding:10px 14px}.mobile-nav summary{font-weight:700;cursor:pointer}.mobile-nav ul{list-style:none;padding:0;margin:6px 0 12px}.mobile-nav li a{text-decoration:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.part-title{font-size:28px}h3{font-size:21px}}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <h1>OMF-MES 사용자 매뉴얼 초안</h1>
+    <p class="lede">시스템 개요 원고와 전체 목차를 한 장에 모았습니다. 검토용 초안이며, 기준은 실제 메뉴(omf-mes-client main a74f5893)입니다. 2026-12-04.</p>
+    <div class="flow"><a class="step" href="#toc-b1"><span class="no">B-1</span><span>입하·입고</span></a><a class="step" href="#toc-b2"><span class="no">B-2</span><span>수입검사</span></a><a class="step" href="#toc-b3"><span class="no">B-3</span><span>적치</span></a><a class="step" href="#toc-b4"><span class="no">B-4</span><span>생산 계획</span></a><a class="step" href="#toc-b5"><span class="no">B-5</span><span>자재 출고</span></a><a class="step" href="#toc-b6"><span class="no">B-6</span><span>생산 실행</span></a><a class="step" href="#toc-b7"><span class="no">B-7</span><span>생산 마감</span></a><a class="step" href="#toc-b8"><span class="no">B-8</span><span>제품 입고</span></a><a class="step" href="#toc-b9"><span class="no">B-9</span><span>출하</span></a></div>
+    <p class="legend">핵심 업무 B 갈래는 물건이 흘러가는 순서입니다. 칸을 누르면 목차의 해당 장으로 갑니다.</p>
+  </div>
+</header>
+
+<div class="layout band">
+  <nav class="side" aria-label="문서 목차"><p class="nav-part"><a href="#overview">시스템 개요</a></p><ul><li><a href="#overview-s1">1. OMF-MES는 무엇을 하나</a></li><li><a href="#overview-s2">2. 화면 구성도</a></li><li><a href="#overview-s3">3. 업무 흐름도</a></li><li><a href="#overview-s6">4. 알아 둘 말</a></li><li><a href="#overview-s7">확인할 것 (개요 확정 전에)</a></li></ul><p class="nav-part"><a href="#toc">목차</a></p><ul><li><a href="#toc-s8">읽는 법</a></li><li><a href="#toc-s10">개요 — 시스템 한눈에 보기</a></li><li><a href="#toc-s11">0. 처음 사용하기</a></li><li><a href="#toc-s12">A. 시작 준비 (관리자)</a></li><li><a href="#toc-s13">B. 핵심 업무 (물건이 흘러가는 순서)</a></li><li><a href="#toc-s23">C. 예외·보조</a></li><li><a href="#toc-s30">확인할 것 (목차 확정 전에)</a></li></ul></nav>
+  <main>
+    <details class="mobile-nav"><summary>문서 목차</summary><p class="nav-part"><a href="#overview">시스템 개요</a></p><ul><li><a href="#overview-s1">1. OMF-MES는 무엇을 하나</a></li><li><a href="#overview-s2">2. 화면 구성도</a></li><li><a href="#overview-s3">3. 업무 흐름도</a></li><li><a href="#overview-s6">4. 알아 둘 말</a></li><li><a href="#overview-s7">확인할 것 (개요 확정 전에)</a></li></ul><p class="nav-part"><a href="#toc">목차</a></p><ul><li><a href="#toc-s8">읽는 법</a></li><li><a href="#toc-s10">개요 — 시스템 한눈에 보기</a></li><li><a href="#toc-s11">0. 처음 사용하기</a></li><li><a href="#toc-s12">A. 시작 준비 (관리자)</a></li><li><a href="#toc-s13">B. 핵심 업무 (물건이 흘러가는 순서)</a></li><li><a href="#toc-s23">C. 예외·보조</a></li><li><a href="#toc-s30">확인할 것 (목차 확정 전에)</a></li></ul></details>
+    <section class="part" id="overview"><h2 class="part-title">시스템 개요</h2>
+<aside class="note"><p>상태: <strong>초안(검토용)</strong> · 2026-12-04</p><p>기준: omf-mes-client <code>main</code> a74f5893의 실제 메뉴</p><p>그림은 Mermaid로 적었습니다. GitHub, VS Code 미리보기에서 그림으로 보입니다. 확정되면 매뉴얼용 이미지로 다시 그립니다.</p></aside>
+<h3 id="overview-s1">1. OMF-MES는 무엇을 하나</h3>
+<ul><li>자재가 들어와서 제품으로 나갈 때까지, 공장 안에서 일어나는 일을 <strong>LOT 단위로</strong> 기록합니다.</li><li>모든 물건에는 LOT 라벨(QR)이 붙습니다. 현장에서는 라벨을 스캔하는 것으로 일을 기록합니다.</li><li>품목·BOM·거래처, 발주, 작업지시, 수주는 <strong>ERP에서 받고</strong>, 입고·생산 실적·출하 결과는 <strong>ERP로 보냅니다</strong>.</li></ul>
+<h3 id="overview-s2">2. 화면 구성도</h3>
+<p>세 가지 기기로 씁니다. 같은 서버에 붙어 있어서, 한 기기에서 한 일이 다른 기기에도 바로 보입니다.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TB
+  ERP[(&quot;ERP&quot;)]
+  MES([&quot;OMF-MES 서버&quot;])
+  ERP &lt;--&gt;|&quot;받기: 품목·BOM·거래처, 발주, 작업지시, 수주&lt;br/&gt;보내기: 입고, 생산 실적, 출하&quot;| MES
+
+  subgraph WEB[&quot;관리웹 · 사무실 PC&quot;]
+    direction TB
+    W0[&quot;통합 대시보드&quot;]
+    W1[&quot;구매 / 자재 관리&quot;]
+    W2[&quot;품질 관리&quot;]
+    W3[&quot;생산 관리&quot;]
+    W4[&quot;영업 / 출하 관리&quot;]
+    W5[&quot;업무함&lt;br/&gt;결재·알림·공지&quot;]
+    W6[&quot;기준정보 관리&quot;]
+    W7[&quot;시스템 관리&quot;]
+  end
+
+  subgraph POP[&quot;POP · 생산 현장 터치 단말&quot;]
+    direction TB
+    P1[&quot;창고&quot;]
+    P2[&quot;생산&quot;]
+    P3[&quot;품질&quot;]
+    P4[&quot;출하&quot;]
+  end
+
+  subgraph PDA[&quot;PDA · 창고·현장 휴대 단말&quot;]
+    direction TB
+    M1[&quot;입고&quot;]
+    M2[&quot;창고&quot;]
+    M3[&quot;제품 출하&quot;]
+  end
+
+  PRN[[&quot;라벨 프린터&quot;]]
+
+  MES --- WEB
+  MES --- POP
+  MES --- PDA
+  POP --&gt;|&quot;LOT 라벨 출력&quot;| PRN</pre></figure>
+<div class="scroll"><table><thead><tr><th>기기</th><th>누가</th><th>주로 하는 일</th></tr></thead><tbody><tr><td>관리웹</td><td>관리자, 구매·자재·생산·품질·영업 담당자</td><td>기준정보 설정, 계획, 검사 판정, 조회, 마감, ERP 연동 확인</td></tr><tr><td>POP</td><td>생산 작업자, 창고 작업자</td><td>작업 시작, 자재 투입, 실적 등록, LOT 라벨 출력</td></tr><tr><td>PDA</td><td>창고 작업자</td><td>입하 스캔, 적치, 이동, 피킹, 출고</td></tr></tbody></table></div>
+<h3 id="overview-s3">3. 업무 흐름도</h3>
+<p>같은 흐름을 두 가지 눈으로 봅니다.</p>
+<ul><li><strong>3-1 물건 기준</strong>: 자재 하나가 들어와 제품으로 나갈 때까지 어디를 거치는가. 「이 다음에 무슨 일이 있나」를 찾을 때 봅니다.</li><li><strong>3-2 사람 기준</strong>: 누가 어떤 일을 하고, 누구에게 넘겨주는가. 「나는 무엇을 하면 되나」를 찾을 때 봅니다.</li></ul>
+<h4 id="overview-s4">3-1 물건 기준</h4>
+<p>칸 안의 번호는 이 매뉴얼의 장 번호입니다.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  ERP[(&quot;ERP&quot;)]
+
+  subgraph MAT[&quot;자재&quot;]
+    direction LR
+    B1[&quot;B-1 입하·입고&lt;br/&gt;웹 · PDA · POP&quot;] --&gt; B2[&quot;B-2 수입검사&lt;br/&gt;웹&quot;] --&gt; B3[&quot;B-3 적치&lt;br/&gt;PDA&quot;]
+  end
+
+  subgraph PRD[&quot;생산&quot;]
+    direction LR
+    B4[&quot;B-4 생산 계획&lt;br/&gt;웹&quot;] --&gt; B5[&quot;B-5 자재 출고&lt;br/&gt;PDA · POP&quot;] --&gt; B6[&quot;B-6 생산 실행&lt;br/&gt;POP&quot;] --&gt; B7[&quot;B-7 생산 마감&lt;br/&gt;웹&quot;]
+  end
+
+  subgraph SHP[&quot;제품&quot;]
+    direction LR
+    B8[&quot;B-8 제품 입고&lt;br/&gt;PDA&quot;] --&gt; B9[&quot;B-9 출하&lt;br/&gt;웹 · PDA · POP&quot;]
+  end
+
+  B3 --&gt; B5
+  B4 -.-&gt;|&quot;필요 자재&quot;| B5
+  B6 --&gt; B8
+
+  ERP --&gt;|&quot;발주&quot;| B1
+  B1 --&gt;|&quot;입고&quot;| ERP
+  ERP --&gt;|&quot;작업지시&quot;| B4
+  B7 --&gt;|&quot;생산 실적&quot;| ERP
+  ERP --&gt;|&quot;수주&quot;| B9
+  B9 --&gt;|&quot;출하 결과&quot;| ERP</pre></figure>
+<p>그림 아래에 단계마다 다음을 한 줄씩 적습니다.</p>
+<div class="scroll"><table><thead><tr><th>단계</th><th>물건은 어디에, 어떤 상태로</th><th>이 단계에서 하는 일</th><th>기기</th><th>ERP</th><th>자세히</th></tr></thead><tbody><tr><td>입하·입고</td><td>공급사 → 자재 창고 입구. 자재 LOT 라벨이 붙음</td><td>도착 확인, 라벨 발행, 입고 처리</td><td>웹, PDA, POP</td><td>발주 받기, 입고 보내기</td><td>B-1</td></tr><tr><td>수입검사</td><td>자재 창고, 검사 대기 → 합격</td><td>검사하고 판정</td><td>웹</td><td>—</td><td>B-2</td></tr><tr><td>적치</td><td>자재 창고의 정해진 위치</td><td>위치에 놓기, 이동</td><td>PDA</td><td>—</td><td>B-3</td></tr><tr><td>생산 계획</td><td>(물건은 그대로)</td><td>작업지시 받아 편성·배정·배포</td><td>웹</td><td>작업지시 받기</td><td>B-4</td></tr><tr><td>자재 출고</td><td>자재 창고 → 생산 창고. 일부만 나가면 분할 LOT 라벨</td><td>피킹, 출고, 생산 창고 입고</td><td>PDA, POP</td><td>—</td><td>B-5</td></tr><tr><td>생산 실행</td><td>생산 라인. 자재 LOT → 제품 LOT 라벨</td><td>작업 시작, 자재 투입, 실적 등록</td><td>POP</td><td>—</td><td>B-6</td></tr><tr><td>생산 마감</td><td>(물건은 그대로)</td><td>작업지시 마감</td><td>웹</td><td>생산 실적 보내기</td><td>B-7</td></tr><tr><td>제품 입고</td><td>제품 창고의 위치</td><td>입고하고 적치</td><td>PDA</td><td>—</td><td>B-8</td></tr><tr><td>출하</td><td>제품 창고 → 고객</td><td>출하 지시, 피킹, 출하검사, 상차, 확정</td><td>웹, PDA, POP</td><td>수주 받기, 출하 보내기</td><td>B-9</td></tr></tbody></table></div>
+<h4 id="overview-s5">3-2 사람 기준</h4>
+<p>줄 하나가 담당 하나입니다. 줄을 건너가는 화살표가 「일을 넘겨주는 곳」입니다.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  subgraph ADM[&quot;관리자&quot;]
+    direction LR
+    A0[&quot;A 시작 준비&lt;br/&gt;사용자·기준정보·단말·알림&quot;]
+  end
+
+  subgraph PUR[&quot;구매·자재 담당 · 웹&quot;]
+    direction LR
+    U1[&quot;입하 예정 확인&quot;] --&gt; U2[&quot;입고 처리&quot;] --&gt; U3[&quot;자재 재고 확인&lt;br/&gt;출고 요청 현황&quot;]
+  end
+
+  subgraph WH[&quot;창고 작업자 · PDA · POP&quot;]
+    direction LR
+    H1[&quot;입하 스캔&lt;br/&gt;LOT 라벨 발행&quot;] --&gt; H2[&quot;적치&quot;] --&gt; H3[&quot;피킹·출고&lt;br/&gt;분할 LOT 라벨&quot;] --&gt; H4[&quot;제품 입고·적치&quot;] --&gt; H5[&quot;제품 피킹&lt;br/&gt;출하 완료&quot;]
+  end
+
+  subgraph QC[&quot;품질 담당 · 웹 · POP&quot;]
+    direction LR
+    Q1[&quot;수입검사 판정&quot;] --&gt; Q2[&quot;공정검사&lt;br/&gt;제품 검사표&quot;] --&gt; Q3[&quot;출하검사 판정&quot;]
+  end
+
+  subgraph PLN[&quot;생산 계획 담당 · 웹&quot;]
+    direction LR
+    L1[&quot;작업지시 받기&lt;br/&gt;편성·4M 배정·배포&quot;] --&gt; L2[&quot;진행 현황&quot;] --&gt; L3[&quot;마감·실적 송신&quot;]
+  end
+
+  subgraph OP[&quot;생산 작업자 · POP&quot;]
+    direction LR
+    O1[&quot;작업 시작&quot;] --&gt; O2[&quot;자재 투입&quot;] --&gt; O3[&quot;실적 등록&lt;br/&gt;제품 라벨 출력&quot;]
+  end
+
+  subgraph SAL[&quot;영업·출하 담당 · 웹&quot;]
+    direction LR
+    S1[&quot;출하작업지시 만들기&quot;] --&gt; S2[&quot;출하 처리&quot;] --&gt; S3[&quot;출하 확정&quot;]
+  end
+
+  A0 -.-&gt;|&quot;준비가 끝나야 시작&quot;| U1
+  U1 --&gt;|&quot;입하 예정&quot;| H1
+  H1 --&gt;|&quot;검사 대기 LOT&quot;| Q1
+  Q1 --&gt;|&quot;합격&quot;| U2
+  U2 --&gt; H2
+  L1 --&gt;|&quot;출고 지시&quot;| H3
+  H3 --&gt;|&quot;생산 창고 자재&quot;| O2
+  L1 --&gt;|&quot;배포된 작업지시&quot;| O1
+  O3 --&gt; Q2
+  O3 --&gt;|&quot;제품 LOT&quot;| H4
+  O3 --&gt;|&quot;실적&quot;| L2
+  S1 --&gt;|&quot;출하작업지시&quot;| H5
+  H5 --&gt; Q3
+  Q3 --&gt;|&quot;합격&quot;| S2</pre></figure>
+<p>그림 아래에 담당마다 다음을 적습니다.</p>
+<div class="scroll"><table><thead><tr><th>담당</th><th>주로 쓰는 기기</th><th>하는 일</th><th>누구에게서 받나</th><th>누구에게 넘기나</th><th>읽을 장</th></tr></thead><tbody><tr><td>관리자</td><td>웹</td><td>사용자·권한, 기준정보, 단말 연결, 알림, ERP 연동 확인</td><td>—</td><td>모든 담당(준비된 시스템)</td><td>0, A</td></tr><tr><td>구매·자재 담당</td><td>웹</td><td>입하 예정 확인, 입고 처리, 자재 재고·출고 요청 확인, 공급사 반품, 폐기</td><td>ERP(발주), 품질 담당(합격)</td><td>창고 작업자</td><td>B-1, B-3, B-5, C-1, C-2</td></tr><tr><td>창고 작업자</td><td>PDA, POP</td><td>입하 스캔, LOT 라벨, 적치·이동, 자재 피킹·출고, 제품 입고, 제품 피킹, 출하 완료</td><td>구매·자재 담당, 생산 계획 담당, 생산 작업자, 영업·출하 담당</td><td>품질 담당, 생산 작업자</td><td>B-1, B-3, B-5, B-8, B-9, C-1, C-2</td></tr><tr><td>품질 담당</td><td>웹, POP</td><td>수입·공정·출하검사, LOT 상태·보류, 불합격 처분</td><td>창고 작업자(검사 대기), 생산 작업자</td><td>구매·자재 담당, 영업·출하 담당</td><td>B-2, B-6, B-9, C-4</td></tr><tr><td>생산 계획 담당</td><td>웹</td><td>작업지시 편성·배정·배포, 진행 확인, 마감</td><td>ERP(작업지시), 생산 작업자(실적)</td><td>창고 작업자, 생산 작업자, ERP</td><td>B-4, B-7, C-3</td></tr><tr><td>생산 작업자</td><td>POP</td><td>작업 시작, 자재 투입, 실적·라벨, 작업 중단, 러닝체인지, 툴·비가동 실적</td><td>생산 계획 담당, 창고 작업자</td><td>품질 담당, 창고 작업자</td><td>B-6, C-3, C-6</td></tr><tr><td>영업·출하 담당</td><td>웹</td><td>출하작업지시, 출하 예정 확인, 출하 처리·확정, 반품·클레임</td><td>ERP(수주), 품질 담당(합격)</td><td>창고 작업자, ERP</td><td>B-9, C-5</td></tr></tbody></table></div>
+<aside class="note"><p>이 담당은 <strong>일의 묶음</strong>입니다. 시스템의 역할(실무자, 현장 관리자, 경영 관리자, 시스템 운영자)과 다릅니다. 누가 어떤 화면을 쓸 수 있는지는 관리자가 사용자·역할·권한 관리 화면에서 회사 조직에 맞게 정합니다(A-1).</p></aside>
+<h3 id="overview-s6">4. 알아 둘 말</h3>
+<div class="scroll"><table><thead><tr><th>말</th><th>뜻</th></tr></thead><tbody><tr><td>LOT</td><td>같이 들어오거나 같이 만든 물건 한 묶음. 추적의 단위입니다.</td></tr><tr><td>LOT 라벨(QR)</td><td>LOT 번호가 담긴 라벨. 현장의 거의 모든 기록이 이 라벨 스캔으로 시작합니다.</td></tr><tr><td>입하 / 입고</td><td>입하는 물건이 도착한 것, 입고는 검사를 거쳐 재고로 받아들인 것입니다.</td></tr><tr><td>적치</td><td>입고된 물건을 창고의 정해진 위치에 놓는 일입니다.</td></tr><tr><td>작업지시(W/O)</td><td>ERP에서 받은 생산 지시. 생산 계획과 실적의 기준입니다.</td></tr><tr><td>IQC / PQC / OQC</td><td>수입검사 / 공정검사 / 출하검사</td></tr></tbody></table></div>
+<h3 id="overview-s7">확인할 것 (개요 확정 전에)</h3>
+<ol><li><strong>담당 나누기</strong>: 위 일곱 담당은 화면 메뉴를 보고 제가 나눈 것입니다. 현장의 실제 조직과 맞는지 봐 주세요.<ul><li>생산 창고 입고와 분할 LOT 라벨을 창고 작업자에 넣었습니다. 생산 창고 담당이 따로 있으면 줄을 나눕니다.</li><li>POP의 출하 완료를 창고 작업자에 넣었습니다. 출하 현장 담당이 따로 있으면 옮깁니다.</li></ul></li><li><strong>그림 크기</strong>: 사람 기준 그림은 줄이 일곱 개라 한 쪽에 담기 빠듯합니다. 인쇄본에서는 그림을 가로로 놓거나, 자재 쪽(관리자~품질)과 생산·출하 쪽으로 나눌 수 있습니다.</li></ol>
+</section>
+<section class="part" id="toc"><h2 class="part-title">목차</h2>
+<aside class="note"><p>상태: <strong>초안(검토용)</strong> · 2026-12-04</p><p>기준: omf-mes-client <code>main</code> a74f5893의 실제 메뉴</p><ul><li>관리웹 사이드바: <code>nav-tree.ts</code></li><li>POP 화면 목록: <code>pop-screen-catalog.ts</code></li><li>PDA 홈 메뉴: <code>home-menu.ts</code></li></ul></aside>
+<h3 id="toc-s8">읽는 법</h3>
+<ul><li><strong>기기</strong><ul><li>웹: 관리웹(사무실 PC)</li><li>POP: 생산 현장 터치 단말</li><li>PDA: 창고·현장 휴대 단말</li></ul></li><li><strong>찾아가기</strong>: 화면에 보이는 메뉴 경로입니다. 웹은 <code>묶음 › 항목 › 탭</code>, POP·PDA는 홈 화면의 <code>구역 › 버튼</code> 순서로 적습니다.</li><li><strong>설계 화면</strong><ul><li>설계서 화면 코드와 화면명을 적습니다. 매뉴얼 본문에는 싣지 않고, 작성자가 원본을 찾는 데만 씁니다.</li><li>설계서 사전에 아직 없는 화면은 <code>—</code>로 둡니다. 맨 아래 「확인할 것」 3번을 보세요.</li></ul></li></ul>
+<h4 id="toc-s9">갈래</h4>
+<div class="scroll"><table><thead><tr><th>갈래</th><th>누가</th><th>언제 읽나</th></tr></thead><tbody><tr><td><strong>개요</strong></td><td>모든 사용자</td><td>맨 처음. 전체 그림을 잡습니다.</td></tr><tr><td><strong>0. 처음 사용하기</strong></td><td>모든 사용자</td><td>처음 한 번</td></tr><tr><td><strong>A. 시작 준비</strong></td><td>관리자</td><td>도입할 때 한 번, 기준이 바뀔 때</td></tr><tr><td><strong>B. 핵심 업무</strong></td><td>담당자, 현장 작업자</td><td>매일. 물건이 흘러가는 순서대로 읽습니다.</td></tr><tr><td><strong>C. 예외·보조</strong></td><td>담당자</td><td>일이 생겼을 때. B의 해당 단계에서 「이럴 땐 →」으로 연결합니다.</td></tr></tbody></table></div>
+<h3 id="toc-s10">개요 — 시스템 한눈에 보기</h3>
+<p>원고 초안: <a href="#overview"><code>00-overview.md</code></a></p>
+<div class="scroll"><table><thead><tr><th>장</th><th>내용</th></tr></thead><tbody><tr><td>개요-1 OMF-MES는 무엇을 하나</td><td>LOT과 라벨 스캔으로 기록한다는 것, ERP와 주고받는 것</td></tr><tr><td>개요-2 화면 구성도</td><td>관리웹·POP·PDA 세 기기와 각 기기의 메뉴 묶음, ERP·라벨 프린터</td></tr><tr><td>개요-3 업무 흐름도 ① 물건 기준</td><td>B-1~B-9 순서, 단계마다 물건의 위치·상태, 쓰는 기기, ERP와 주고받는 시점</td></tr><tr><td>개요-3 업무 흐름도 ② 사람 기준</td><td>담당 일곱 줄(관리자, 구매·자재, 창고, 품질, 생산 계획, 생산 작업자, 영업·출하), 일을 넘겨주는 곳, 담당별 읽을 장</td></tr><tr><td>개요-4 알아 둘 말</td><td>LOT, 입하/입고, 적치, 작업지시, IQC/PQC/OQC</td></tr></tbody></table></div>
+<h3 id="toc-s11">0. 처음 사용하기</h3>
+<div class="scroll"><table><thead><tr><th>장</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>0-1 로그인·비밀번호 바꾸기</td><td>웹</td><td>로그인 화면, 사용자 메뉴 › 비밀번호 변경</td><td>W-CO-01(계정 로그인), W-CO-10(비밀번호 변경)</td></tr><tr><td>0-2 관리웹 화면 구성 (사이드바, 탭, 화면 검색, 언어 전환)</td><td>웹</td><td>—</td><td>—</td></tr><tr><td>0-3 대시보드 보기</td><td>웹</td><td>통합 대시보드</td><td>W-CO-05(통합 대시보드(경영·생산))</td></tr><tr><td>0-4 업무함: 결재·알림·공지</td><td>웹</td><td>업무함 › 결재함 / 알림센터 / 공지·전달</td><td>W-CO-09(결재함(승인 요청 목록)), W-CO-03(알림센터), W-CO-04(공지·전달 게시/조회)</td></tr><tr><td>0-5 POP 시작하기 (사번 로그인, 홈, 라벨 용지 설정)</td><td>POP</td><td>홈</td><td>P-CO-01(사번 경량 인증)</td></tr><tr><td>0-6 PDA 시작하기 (기기 등록, 사번 로그인, 오프라인 전송 대기)</td><td>PDA</td><td>홈</td><td>M-CO-01(기기 등록·사번 인증)</td></tr></tbody></table></div>
+<h3 id="toc-s12">A. 시작 준비 (관리자)</h3>
+<p>핵심 업무를 시작하기 전에 <strong>이 순서대로</strong> 끝내야 합니다.</p>
+<div class="scroll"><table><thead><tr><th>장</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>A-1 사용자와 권한</td><td>웹</td><td>시스템 관리 › 사용자 역할 권한 관리</td><td>W-CO-02(사용자·역할·권한 관리)</td></tr><tr><td>A-2 결재선</td><td>웹</td><td>시스템 관리 › 결재선 정의</td><td>W-06-15(결재선 정의)</td></tr><tr><td>A-3 공통코드·조직·작업자</td><td>웹</td><td>시스템 관리 › 공통코드·조직·작업자</td><td>W-06-06(공통코드·조직·작업자 마스터 (다국어))</td></tr><tr><td>A-4 근무일과 교대</td><td>웹</td><td>시스템 관리 › 공장 근무일 설정 / 기준정보 관리 › 교대 관리 / 기준정보 관리 › 작업 캘린더 설정</td><td>—, —, W-05-09(작업 캘린더(WorkCalendar) 설정)</td></tr><tr><td>A-5 품목·BOM</td><td>웹</td><td>기준정보 관리 › 품목·BOM 정보 › 품목 / BOM</td><td>W-06-05(수신본 확장속성 편집 (품목·BOM))</td></tr><tr><td>A-6 공정과 라우팅</td><td>웹</td><td>기준정보 관리 › 라우팅 관리 › 공정 관리 / 라우팅</td><td>W-06-01(Routing(공정) 등록·관리)</td></tr><tr><td>A-7 생산라인·툴·계측기</td><td>웹</td><td>기준정보 관리 › 생산라인 관리 / 툴·금형(타발수 환산 포함) / 계측기 마스터</td><td>W-05-12(설비·설비그룹 마스터), W-05-13(툴/금형/지그 마스터), W-05-01(타발수 환산 파라미터 설정), W-05-11(계측기 마스터 관리)</td></tr><tr><td>A-8 창고와 위치</td><td>웹, POP</td><td>기준정보 관리 › 창고·위치 › 창고·Location / 창고 배치도 · POP 창고 › 창고 적재 위치 라벨</td><td>W-06-07(창고·Location 마스터), W-CO-08(창고 적재 위치 배치도), —</td></tr><tr><td>A-9 검사 기준과 품질 코드</td><td>웹</td><td>품질 관리 › 검사 기준 관리 / 품질 코드 관리 › 불량코드 / 불량코드 공정 연결</td><td>W-06-02(검사기준 등록 (IQC/PQC/OQC) — 검사정책 포함), W-06-03(불량·원인코드 2계층 마스터)</td></tr><tr><td>A-10 현장 단말(POP·PDA) 연결</td><td>웹</td><td>시스템 관리 › 단말 관리</td><td>W-CO-06(단말기-공정 매핑 설정)</td></tr><tr><td>A-11 알림 받을 사람과 연결</td><td>웹</td><td>시스템 관리 › 알림 수신자 설정 / 인계작업 알림 설정 / 알림 연결 설정 / 알림 발송 이력</td><td>W-CO-11(알람 수신자 설정), —, —, —</td></tr><tr><td>A-12 ERP 연동 확인</td><td>웹</td><td>시스템 관리 › ERP 연동 현황·이력 (연동 현황, ERP 수신·송신, 받은 데이터 탭)</td><td>W-06-10(연계 동기화 현황·실패 재처리), W-06-12(MES→ERP 송신 I/F 정의 (항목 on/off))</td></tr></tbody></table></div>
+<h3 id="toc-s13">B. 핵심 업무 (물건이 흘러가는 순서)</h3>
+<pre class="code">입하 → 수입검사 → 적치 → 생산 계획 → 자재 출고 → 생산 실행 → 생산 마감 → 제품 입고 → 출하
+ B-1     B-2      B-3      B-4         B-5         B-6         B-7         B-8       B-9</pre>
+<h4 id="toc-b1">B-1 자재 입하·입고</h4>
+<div class="scroll"><table><thead><tr><th>섹션</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>입하 예정 확인과 입하 등록</td><td>웹</td><td>구매 / 자재 관리 › 입고 관리 › 입고 관리</td><td>W-01-09(입하 예정 조회)</td></tr><tr><td>현장에서 입하 스캔하기</td><td>PDA</td><td>입고 › 입하 등록</td><td>M-01-01(입하 등록)</td></tr><tr><td>입하 마감하기</td><td>PDA</td><td>입고 › 입하 마감</td><td>—</td></tr><tr><td>자재 LOT 라벨 발행하기</td><td>웹, POP</td><td>입고 관리 › 자재 관리 LOT 발행 · POP 창고 › 자재 관리 LOT 라벨</td><td>—, P-01-01(자재LOT 등록·라벨 발행)</td></tr><tr><td>입고 처리하기 (LOT 줄에서 여는 창)</td><td>웹</td><td>입고 관리 › 입고 관리</td><td>W-01-10(정상품 입하 처리 (입고 확정·Release·G/R 송신))</td></tr><tr><td>입하·입고 작업 기록 보기</td><td>웹</td><td>입고 관리 › 입하/입고 작업 기록</td><td>—</td></tr></tbody></table></div>
+<p>이럴 땐 → C-1 입하 예외(수량 초과, 임시 위치 적재, 공급사 반품)</p>
+<h4 id="toc-b2">B-2 수입검사(IQC)</h4>
+<div class="scroll"><table><thead><tr><th>섹션</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>검사 대기 LOT 찾기와 판정하기</td><td>웹</td><td>품질 관리 › 검사 조회·판정 › IQC (수입검사)</td><td>W-01-01(IQC 수입검사·판정)</td></tr></tbody></table></div>
+<p>이럴 땐 → C-4 품질 예외(불합격 처분, 의심자재 보류)</p>
+<h4 id="toc-b3">B-3 적치와 자재 재고</h4>
+<div class="scroll"><table><thead><tr><th>섹션</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>적치하기</td><td>PDA</td><td>창고 › 적치</td><td>—</td></tr><tr><td>적치 기록 보기</td><td>PDA</td><td>창고 › 적치 기록</td><td>—</td></tr><tr><td>재고 이동하기</td><td>PDA</td><td>창고 › 재고 이동</td><td>—</td></tr><tr><td>자재 위치 찾기</td><td>PDA</td><td>창고 › 자재 위치 확인</td><td>M-01-04(자재 위치 확인)</td></tr><tr><td>자재 재고 현황 보기</td><td>웹</td><td>구매 / 자재 관리 › 자재 재고 관리</td><td>W-01-07(재고 현황·상태 조회(위치별 분포 포함))</td></tr></tbody></table></div>
+<h4 id="toc-b4">B-4 생산 계획 (작업계획)</h4>
+<div class="scroll"><table><thead><tr><th>섹션</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>ERP 작업지시(W/O) 받아 보기</td><td>웹</td><td>생산 관리 › 작업계획</td><td>W-02-01(ERP W/O 수신·조회)</td></tr><tr><td>전개·편성 → 4M 배정 → 확정·배포 (처리 화면의 단계)</td><td>웹</td><td>작업계획 › W/O 번호</td><td>W-02-01(ERP W/O 수신·조회)</td></tr><tr><td>진행 현황 보기</td><td>웹</td><td>생산 관리 › W/O 진행현황 조회</td><td>W-02-08(W/O 진행현황 조회(생산 실적 집계 포함))</td></tr></tbody></table></div>
+<h4 id="toc-b5">B-5 생산용 자재 출고</h4>
+<div class="scroll"><table><thead><tr><th>섹션</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>자재 피킹하기</td><td>PDA</td><td>창고 › 자재 출고·피킹</td><td>M-01-08(자재 출고·피킹)</td></tr><tr><td>생산창고로 출고하기</td><td>PDA</td><td>창고 › 생산창고 출고</td><td>—</td></tr><tr><td>생산창고에 입고하기</td><td>PDA</td><td>창고 › 생산창고 입고</td><td>—</td></tr><tr><td>분할 LOT 라벨 붙이기</td><td>POP</td><td>창고 › 분할 LOT 라벨</td><td>P-01-02(출고 QR 발행)</td></tr><tr><td>출고 요청 현황 보기</td><td>웹</td><td>구매 / 자재 관리 › 출고 관리 › 출고 요청 현황</td><td>—</td></tr></tbody></table></div>
+<p>이럴 땐 → C-2 자재가 모자랄 때(추가 출고 요청, 생산 창고 보충)</p>
+<h4 id="toc-b6">B-6 생산 실행 (POP)</h4>
+<div class="scroll"><table><thead><tr><th>섹션</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>작업 시작하기 (작업지시 고르기)</td><td>POP</td><td>생산 › 작업지시 목록</td><td>P-02-01(작업 시작 (작업지시 선택))</td></tr><tr><td>자재 투입하기</td><td>POP</td><td>생산 › 자재 투입</td><td>P-02-03(자재 투입 스캔·오투입 검증)</td></tr><tr><td>생산 실적 올리기와 라벨 출력</td><td>POP</td><td>생산 › 생산 작업</td><td>P-02-04(생산 실적 등록)</td></tr><tr><td>공정검사(PQC) 하기</td><td>웹</td><td>품질 관리 › 검사 조회·판정 › PQC (공정검사)</td><td>—</td></tr><tr><td>제품 검사표 보기·서명</td><td>웹</td><td>품질 관리 › 검사 실적·결과 › 제품 검사표</td><td>—</td></tr></tbody></table></div>
+<p>이럴 땐 → C-3 생산 예외(작업 중단, 러닝체인지, 자재 불량, 재작업)</p>
+<h4 id="toc-b7">B-7 생산 마감</h4>
+<div class="scroll"><table><thead><tr><th>섹션</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>W/O 마감하고 ERP로 실적 보내기</td><td>웹</td><td>생산 관리 › W/O 마감·ERP 실적 송신</td><td>W-02-05(W/O 마감·ERP 실적 송신)</td></tr></tbody></table></div>
+<h4 id="toc-b8">B-8 제품 입고</h4>
+<div class="scroll"><table><thead><tr><th>섹션</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>제품 입고·적치하기</td><td>PDA</td><td>제품 출하 › 제품 입고·적치</td><td>M-04-04(제품입고·적치)</td></tr><tr><td>제품 재고 현황 보기</td><td>웹</td><td>영업 / 출하 관리 › 제품 재고 관리</td><td>—</td></tr></tbody></table></div>
+<h4 id="toc-b9">B-9 출하</h4>
+<div class="scroll"><table><thead><tr><th>섹션</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>출하작업지시 만들기</td><td>웹</td><td>영업 / 출하 관리 › 출하작업지시 생성</td><td>W-04-01(출하지시서 Import·작업지시 생성)</td></tr><tr><td>출하 예정 확인하기</td><td>웹</td><td>영업 / 출하 관리 › 출하 예정 목록</td><td>W-04-02(출하 예정 목록)</td></tr><tr><td>제품 피킹하기</td><td>PDA</td><td>제품 출하 › 제품 피킹</td><td>—</td></tr><tr><td>출하검사(OQC) 하기</td><td>웹, POP</td><td>품질 관리 › 검사 조회·판정 › OQC (출하검사) · POP 품질 › OQC 출하검사</td><td>W-04-03(OQC 출하검사 판정), —</td></tr><tr><td>출하 완료하기</td><td>POP</td><td>출하 › 출하 완료</td><td>—</td></tr><tr><td>출하 처리하기 (상차·실물 출고)</td><td>웹</td><td>출하 예정 목록에서 이어서</td><td>W-04-04(출하 처리(상차·실물 출고))</td></tr><tr><td>출하 확정·취소하기</td><td>웹</td><td>출하 예정 목록에서 이어서</td><td>W-04-12(출하 확정·취소)</td></tr></tbody></table></div>
+<p>이럴 땐 → C-5 출하 예외(반품·클레임)</p>
+<h3 id="toc-s23">C. 예외·보조</h3>
+<h4 id="toc-c1">C-1 입하 예외</h4>
+<div class="scroll"><table><thead><tr><th>장</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>주문보다 많이 들어왔을 때 (초과분 발주 연결)</td><td>웹</td><td>입고 관리 › 초과분 발주 연결</td><td>W-01-03(초과 입하 분리)</td></tr><tr><td>적치할 자리가 없을 때 (임시 위치 적재)</td><td>PDA</td><td>창고 › 적치에서 [임시 적치]</td><td>M-01-07(임시 위치 적재)</td></tr><tr><td>공급사로 돌려보낼 때</td><td>웹</td><td>출고 관리 › 공급사 반품 처리</td><td>W-01-05(공급사 반품 처리)</td></tr></tbody></table></div>
+<h4 id="toc-c2">C-2 자재 재고 예외</h4>
+<div class="scroll"><table><thead><tr><th>장</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>재고 실사하기</td><td>웹, PDA</td><td>자재 재고 관리(실사) · PDA 창고 › 실물 카운트</td><td>W-01-07(재고 현황·상태 조회(위치별 분포 포함)), M-01-11(실물 카운트)</td></tr><tr><td>재고 직접 등록·조정</td><td>웹</td><td>자재 재고 관리의 [재고 직접 등록] 등</td><td>—</td></tr><tr><td>자재가 모자랄 때 (추가 출고 요청, 생산 창고 보충)</td><td>웹</td><td>출고 관리 › 추가 출고 요청 / 생산 창고 보충</td><td>W-02-10(추가 자재 출고 요청(수동)), —</td></tr><tr><td>쓰고 남은 자재 돌려받기 (반납 입고)</td><td>PDA, POP</td><td>창고 › 반납 입고 · POP 창고 › 반납 입고</td><td>—</td></tr><tr><td>라벨 없는 재고에 라벨 붙이기</td><td>POP</td><td>창고 › 직접 등록 LOT 라벨</td><td>—</td></tr><tr><td>현장에서 재고 조회하기</td><td>POP</td><td>창고 › 재고 조회</td><td>—</td></tr><tr><td>폐기·기타 출고</td><td>웹</td><td>출고 관리 › 폐기 품의·기타출고</td><td>W-01-06(폐기 요청·기타출고)</td></tr><tr><td>물류 전표 조회·취소</td><td>웹</td><td>구매 / 자재 관리 › 물류 전표 조회·취소</td><td>W-01-13(물류 문서 진행현황·취소)</td></tr></tbody></table></div>
+<h4 id="toc-c3">C-3 생산 예외</h4>
+<div class="scroll"><table><thead><tr><th>장</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>작업을 멈춰야 할 때</td><td>POP</td><td>생산 › 작업 중단</td><td>P-02-10(작업 중단(홀드) 등록)</td></tr><tr><td>부품을 바꿔 끼울 때 (러닝체인지)</td><td>POP</td><td>생산 › 러닝체인지 부품 교체</td><td>P-02-11(러닝체인지 부품 교체 등록)</td></tr><tr><td>긴급 작업지시로 생산할 때</td><td>POP</td><td>생산 › 작업지시 목록(긴급)</td><td>—</td></tr><tr><td>투입 자재에 불량이 있을 때</td><td>POP</td><td>생산 › 자재 불량 등록</td><td>—</td></tr><tr><td>현장에서 자재를 돌려보낼 때 (반납 처리)</td><td>POP</td><td>생산 › 반납 처리</td><td>—</td></tr><tr><td>재작업 실적 올리기</td><td>POP</td><td>생산 › 재작업 실적 등록</td><td>P-04-03(재작업 실적 등록)</td></tr><tr><td>생산 LOT 나누기</td><td>POP, PDA</td><td>POP 창고 › 생산 LOT 분리 · PDA 제품 출하 › LOT 분리 확인</td><td>—</td></tr><tr><td>생산 추적 (자재 → 제품, 제품 → 자재)</td><td>웹</td><td>생산 관리 › 자재 기준 생산 추적 / 제품 기준 역추적</td><td>—</td></tr></tbody></table></div>
+<h4 id="toc-c4">C-4 품질 예외</h4>
+<div class="scroll"><table><thead><tr><th>장</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>LOT 상태 보기·이력</td><td>웹</td><td>품질 관리 › LOT 상태 › LOT 현황 / LOT 상태 이력</td><td>W-03-01(Lot Status 현황·변경이력 조회)</td></tr><tr><td>LOT 상태 바꾸기</td><td>웹</td><td>LOT 상태 › LOT 상태 변경</td><td>W-03-02(Lot Status 판정·전이 처리)</td></tr><tr><td>의심 자재 보류하기</td><td>웹</td><td>LOT 상태 › 의심자재 보류</td><td>W-03-03(의심자재 등록)</td></tr><tr><td>불합격 LOT 처분하기 (재작업·폐기·정상)</td><td>웹</td><td>검사 조회·판정 › IQC / OQC 탭 안</td><td>W-03-10(처분 판정 처리(재작업/폐기/정상))</td></tr><tr><td>검사 실적·불량률 보기</td><td>웹</td><td>품질 관리 › 검사 실적·결과</td><td>W-03-05(검사실적·검사결과 조회 (불량률·불량코드 분포 집계 포함))</td></tr></tbody></table></div>
+<h4 id="toc-c5">C-5 출하 예외</h4>
+<div class="scroll"><table><thead><tr><th>장</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>반품·클레임 받기</td><td>웹</td><td>영업 / 출하 관리 › 반품·클레임 › 반품·클레임 입고 등록</td><td>W-04-06(반품·클레임 입고 등록)</td></tr><tr><td>재작업·폐기 판정 의뢰하기</td><td>웹</td><td>반품·클레임 › 재작업/폐기 판정 의뢰</td><td>W-04-07(재작업/폐기 판정 의뢰)</td></tr><tr><td>제품 재고 재등록하기</td><td>웹</td><td>제품 재고 관리의 [재등록]</td><td>W-04-11(재고 재등록)</td></tr></tbody></table></div>
+<h4 id="toc-c6">C-6 설비·툴 현장 기록</h4>
+<div class="scroll"><table><thead><tr><th>장</th><th>기기</th><th>찾아가기</th><th>설계 화면</th></tr></thead><tbody><tr><td>툴 사용실적(타발수) 입력</td><td>POP</td><td>생산 › 툴 사용실적 입력</td><td>P-05-01(툴 사용실적 입력 (타발수))</td></tr><tr><td>비가동 실적 입력</td><td>POP</td><td>생산 › 비가동 실적 입력</td><td>P-05-02(비가동 실적 입력)</td></tr></tbody></table></div>
+<h3 id="toc-s30">확인할 것 (목차 확정 전에)</h3>
+<ol><li><strong>메뉴에 없는 화면은 이번 목차에서 뺐습니다.</strong> 주소만 있고 사이드바에는 없는 화면들입니다. 매뉴얼에 넣을지, 메뉴에 다시 세울지 정해야 합니다.<ul><li>설비 보전 흐름: W-05-04(설비 고장 상세·처리), W-05-05(보전 지시 발행), W-05-06(보전 실적·예비품 출고 등록), W-05-02(툴 보전오더 생성 (PM 도래 조회)), W-05-03(툴 PM 실적 등록), W-05-08(비가동 집계·조회), W-05-10(계측기 검교정 이력 등록), W-05-07(수집채널 매핑 관리)</li><li>W-06-11(마스터 변경관리 (신규 Rev 발행)), W-02-07(긴급 W/O 발행), W-02-06(ERP W/O 변경 관리자 확인)</li><li>PDA에서 숨긴 화면(2026-11-20 「아직 현장에서 쓰지 않는 작업」): M-01-06(입하 오류 등록), M-01-12(재생재 등록), M-02-02(수리 왕복 투입·반출 스캔), M-05-01(설비 점검 입력), M-05-02(설비 고장 현장 보고). 처음 초안에는 넣었다가 뺐습니다.</li></ul></li><li><strong>언어</strong>: 관리웹 메뉴에 베트남어 이름이 함께 있습니다. 베트남어판 매뉴얼도 필요한지 정해야 합니다. 필요하면 스크린샷도 언어별로 따로 찍어야 합니다.</li><li><strong>설계서 사전이 화면을 다 담지 못합니다.</strong><ul><li>설계 저장소 <code>main</code>(9da246b)으로 사전을 다시 뽑아도, 최근에 생긴 화면 30여 개의 코드가 설계서에 없습니다. 위 표에서 <code>—</code>로 둔 칸이 그것입니다.</li><li>관리웹 예: 자재 관리 LOT 발행, 입하/입고 작업 기록, 출고 요청 현황, 생산 창고 보충, 생산 추적 두 화면, PQC 공정검사, 제품 검사표, ERP 받은 데이터 탭, 교대 관리, 공장 근무일, 알림 연결·발송 이력·인계작업 알림</li><li>POP 예: 반납 입고, 자재 불량 등록, 반납 처리, OQC 출하검사, 출하 완료, 생산 LOT 분리, 위치 라벨, 재고 조회, 직접 등록 LOT 라벨</li><li>PDA 예: 입하 마감, 적치 기록, 반납 입고, 생산창고 출고</li><li>설계서를 먼저 따라잡을지, 매뉴얼은 메뉴 이름으로만 갈지 정해야 합니다.</li></ul></li><li><strong>시범 기능</strong>: B-1 자재 입하·입고를 추천합니다. 웹·PDA·POP 세 기기가 모두 나오고 C-1 예외 연결까지 있어 템플릿을 시험하기 좋습니다.</li></ol>
+</section>
+  </main>
+</div>

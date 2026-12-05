@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>매뉴얼 하네스 구조</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — 팀원이 읽고 따라 하는 기술 안내서
+   IDEA 공장의 검사 공정표: 원고가 편집 → 검사 → 출하 관문을 지나간다
+   PICTURE 첫 화면의 공정 흐름(정거장 5개 + 되돌아가는 고리), 아래에 「표식으로 잘림 찾기」 A4 두 장 그림
+   COLOUR 돌색 바탕, 검정 글자, 벽돌색(관문·실패), 초록(통과), 흰 판
+   TYPE Schibsted Grotesk(번호·코드) + Noto Sans KR
+   LAYOUT 노트북: 제목 위, 공정 흐름 가로 전폭 / 휴대폰: 정거장 세로 */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#161412,#ece8e2);--ink2:light-dark(#4d4842,#b9b2a8);--line:light-dark(#cfc9c0,#3a352f);--brick:light-dark(#c8371e,#ef6a4f);--ok:light-dark(#1d7a4a,#5fcf92);--soft:light-dark(#f3f1ed,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0}
+.lead{font-size:18px;color:var(--ink2);max-width:62ch}
+.mono,code{font-family:"Schibsted Grotesk",ui-monospace,monospace}
+code{font-size:14px;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.sec-p{color:var(--ink2);max-width:70ch;margin-bottom:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.scroll{overflow-x:auto}
+
+/* 공정 흐름 */
+.flow{margin-top:26px;position:relative}
+.stations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative;z-index:1}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 14px 16px;position:relative}
+.st .no{font:800 30px/1 "Schibsted Grotesk",sans-serif;color:var(--ink2)}
+.st h3{margin-top:8px}
+.st p{font-size:14px;color:var(--ink2);margin-top:4px}
+.st .who{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.st.gate{border:2px solid var(--brick)}
+.st.gate .no{color:var(--brick)}
+.st.out{border:2px solid var(--ok)}
+.st.out .no{color:var(--ok)}
+.st:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;border-left:9px solid var(--ink);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:8px}
+.loop .arc{grid-column:3 / 5;height:46px;border:2px dashed var(--brick);border-top:0;border-radius:0 0 18px 18px;position:relative}
+.loop .arc span{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:var(--bg);color:var(--brick);font-size:14px;font-weight:700;padding:0 10px;white-space:nowrap}
+.flow-note{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fn{border-left:4px solid var(--ink);padding:2px 0 2px 12px;font-size:15px;color:var(--ink2)}
+.fn b{color:var(--ink);display:block}
+
+/* 구성 지도 */
+.map{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.tree{padding:16px 18px;font-size:15px}
+.tree ul{list-style:none;margin:0;padding-left:18px;border-left:1px solid var(--line)}
+.tree > ul{padding-left:0;border:0}
+.tree li{padding:4px 0}
+.tree .f{font-family:"Schibsted Grotesk",monospace;font-weight:700}
+.tree .d{color:var(--ink2);font-size:14px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:0 7px;border-radius:4px;margin-left:6px;vertical-align:1px}
+.tag.rule{background:#e8e0f5;color:#4b2a85}.tag.who{background:#dcebf7;color:#14507d}.tag.gate{background:#f8ddd6;color:#8f2412}.tag.out{background:#d8f0e2;color:#145a35}
+:root[data-theme=dark] .tag.rule{background:#33284a;color:#cdb8f2}:root[data-theme=dark] .tag.who{background:#1d3347;color:#a9d1f2}:root[data-theme=dark] .tag.gate{background:#47231b;color:#f4b3a3}:root[data-theme=dark] .tag.out{background:#1b3d2a;color:#9fe0bb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.rule{background:#33284a;color:#cdb8f2}:root:not([data-theme=light]) .tag.who{background:#1d3347;color:#a9d1f2}:root:not([data-theme=light]) .tag.gate{background:#47231b;color:#f4b3a3}:root:not([data-theme=light]) .tag.out{background:#1b3d2a;color:#9fe0bb}}
+.roles{display:grid;gap:12px}
+.role{padding:14px 16px}
+.role p{font-size:15px;color:var(--ink2);margin-top:4px}
+.role ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+
+/* 원리 그림 */
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.pages{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.a4{width:170px;aspect-ratio:210/297;background:var(--panel);border:1px solid var(--line);border-radius:4px;position:relative;box-shadow:0 1px 0 var(--line);overflow:hidden}
+.a4 .pn{position:absolute;z-index:2;bottom:6px;right:8px;background:var(--panel);padding:0 3px;border-radius:3px;font:700 12px "Schibsted Grotesk",sans-serif;color:var(--ink2)}
+.a4 .ln{position:absolute;left:12px;right:12px;height:7px;border-radius:3px;background:var(--soft)}
+.card{position:absolute;left:12px;right:12px;border:2px solid var(--ink);border-radius:6px;background:var(--soft)}
+.card.bad{border-color:var(--brick)}
+.card.ok{border-color:var(--ok)}
+.mk{position:absolute;font:800 11px/1 "Schibsted Grotesk",sans-serif;padding:2px 5px;border-radius:3px;color:#fff;white-space:nowrap}
+.mk.s{top:4px;left:4px}.mk.e{bottom:4px;right:4px}
+.mk.k{background:var(--ok)}.mk.x{background:var(--brick)}
+.how-steps{counter-reset:h;list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.how-steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;font-size:15px}
+.how-steps li::before{counter-increment:h;content:counter(h);font:800 18px/34px "Schibsted Grotesk",sans-serif;text-align:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg)}
+.how-steps b{display:block;font-size:16px}
+.verdict{margin-top:12px;display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--ink2);justify-content:center}
+
+/* 규칙 표 */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--ink2);font-weight:700;background:var(--soft)}
+td.g{font:800 15px "Schibsted Grotesk",sans-serif;white-space:nowrap;color:var(--brick)}
+td.n{font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cmd{padding:14px 16px}
+.cmd pre{margin:8px 0 0;font:14px/1.6 "Schibsted Grotesk",ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.cmd p{font-size:15px;color:var(--ink2)}
+.perm td:nth-child(2),.perm td:nth-child(3){white-space:nowrap}
+.y{color:var(--ok);font-weight:800}.no{color:var(--brick);font-weight:800}
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:8px;margin-top:12px}
+.tests div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+.tests b{font-family:"Schibsted Grotesk",sans-serif;color:var(--brick);margin-right:6px}
+.foot{font-size:14px;color:var(--ink2)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+
+@media(max-width:860px){.stations{grid-template-columns:minmax(0,1fr)}.st:not(:last-child)::after{right:auto;left:26px;top:auto;bottom:-12px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--ink);border-bottom:0}.loop{display:block}.loop .arc{height:auto;border:2px dashed var(--brick);border-radius:8px;padding:8px 12px}.loop .arc span{position:static;transform:none;background:none;white-space:normal;padding:0}.flow-note,.map,.how,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:10px;border:0;padding:2px 4px}.stack td::before{content:attr(data-l);flex:0 0 5.5em;color:var(--ink2);font-size:12px;font-weight:700}.a4{width:140px}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="in">
+  <h1>매뉴얼 하네스 구조</h1>
+  <p class="lead">OMF-MES 사용자 매뉴얼을 누가 고쳐도 A4 PDF가 잘림 없이, 정해진 규칙대로 나오게 하는 장치입니다. 규칙(스킬), 일하는 사람(에이전트), 통과해야만 PDF가 나오는 관문(게이트) 세 가지로 되어 있습니다.</p>
+
+  <div class="flow" aria-label="작업 흐름">
+    <div class="stations">
+      <div class="st"><div class="no">0–1</div><h3>요청 정리</h3><p>이전 기록을 읽고, 바꿀 것을 적고, 고치기 전에 게이트로 기준을 잰다.</p><span class="who">오케스트레이터</span></div>
+      <div class="st"><div class="no">2</div><h3>편집</h3><p>원고를 고친다. 새 기호는 본문·기호 정리·등록부 세 곳에.</p><span class="who">manual-writer</span></div>
+      <div class="st gate"><div class="no">3</div><h3>검사</h3><p>게이트 12규칙 + 쪽 그림·화면 눈 확인. 실패면 편집으로.</p><span class="who">manual-gatekeeper</span></div>
+      <div class="st out"><div class="no">4</div><h3>PDF 출력</h3><p>게이트 <code>--out</code> 으로만. 통과 못 하면 PDF도 없다.</p><span class="who">오케스트레이터</span></div>
+      <div class="st"><div class="no">5</div><h3>보고</h3><p>바꾼 것, 쪽 구성, 확인할 것, 원어민 검토 필요 문구.</p><span class="who">오케스트레이터</span></div>
+    </div>
+    <div class="loop" aria-hidden="true"><div class="arc"><span>실패하면 편집으로 되돌아감 · 최대 3회, 그 뒤엔 사용자에게 선택지를 묻는다</span></div></div>
+  </div>
+
+  <div class="flow-note">
+    <div class="fn"><b>왜 편집과 검사를 나누나</b>고친 사람은 자기 결과를 「괜찮아 보인다」고 넘기기 쉽습니다. 검사는 다른 눈과 기계가 봅니다.</div>
+    <div class="fn"><b>왜 게이트가 PDF를 쥐나</b>10쪽을 넘기며 잘린 카드를 사람이 찾으면 놓칩니다. 기계가 표식으로 찾고, 통과해야 PDF를 씁니다.</div>
+    <div class="fn"><b>작은 수정은</b>문장 한두 줄은 오케스트레이터가 직접 고치고 검사만 따로 돌려도 됩니다.</div>
+  </div>
+</div></section>
+
+<hr>
+
+<section class="band"><div class="in">
+  <h2>무엇이 어디에 있나</h2>
+  <p class="sec-p">하네스는 모두 <code>manual/</code> 폴더 안에 있습니다. 저장소 최상위에서 열면 스킬이 <code>manual:</code> 접두로 보이고, 에이전트 정의를 바로 쓰려면 <code>manual/</code> 에서 엽니다.</p>
+  <div class="map">
+    <div class="panel tree">
+      <ul>
+        <li><span class="f">manual/</span>
+          <ul>
+            <li><span class="f">CLAUDE.md</span> <span class="tag rule">시작</span> <span class="d">어느 스킬부터 볼지, 바꿀 수 없는 것, 변경 이력</span></li>
+            <li><span class="f">overview-final.html</span> <span class="d">원고(유일한 원본). 화면용·인쇄용 CSS가 한 파일</span></li>
+            <li><span class="f">overview-final-a4.pdf</span> <span class="tag out">산출</span> <span class="d">게이트로만 만든다</span></li>
+            <li><span class="f">toc.md</span> <span class="d">매뉴얼 전체 목차 설계</span></li>
+            <li><span class="f">.claude/skills/</span>
+              <ul>
+                <li><span class="f">manual-orchestrator</span> <span class="tag rule">순서</span> <span class="d">편집→검사→출력 흐름</span></li>
+                <li><span class="f">manual-style</span> <span class="tag rule">규칙</span> <span class="d">문서 순서, A4 설계, 글쓰기, 기호, 회사명</span></li>
+                <li><span class="f">manual-gate</span> <span class="tag rule">검사법</span> <span class="d">게이트 실행, 실패 해석, 눈 검사 범위</span></li>
+              </ul></li>
+            <li><span class="f">.claude/agents/</span>
+              <ul>
+                <li><span class="f">manual-writer</span> <span class="tag who">편집</span></li>
+                <li><span class="f">manual-gatekeeper</span> <span class="tag who">검사</span></li>
+              </ul></li>
+            <li><span class="f">tools/</span>
+              <ul>
+                <li><span class="f">manual_gate.py</span> <span class="tag gate">관문</span> <span class="d">12규칙 검사, 목차 쪽 번호 고침, PDF 출력</span></li>
+                <li><span class="f">gate_config.json</span> <span class="d">기준값, 기호 등록부, 회사명</span></li>
+                <li><span class="f">test_gate.py</span> <span class="d">게이트 자체 시험</span></li>
+                <li><span class="f">snap.py</span> <span class="d">쪽 그림·화면 그림</span></li>
+              </ul></li>
+            <li><span class="f">_gate/ · _workspace/</span> <span class="d">검사 결과·작업 기록(커밋하지 않음)</span></li>
+          </ul></li>
+      </ul>
+    </div>
+    <div class="roles">
+      <div class="panel role"><h3>manual-writer · 편집</h3><p>원고 내용과 인쇄 배치를 책임집니다.</p>
+        <ul><li>고치기 전 원고 사본을 <code>_workspace/</code> 에 남김</li><li>확인 못 한 화면 사실은 「확인할 것」으로</li><li>잘림을 <code>break-inside:avoid</code> 빼기나 글자 줄이기로 풀지 않음</li></ul></div>
+      <div class="panel role"><h3>manual-gatekeeper · 검사</h3><p>통과·실패만 판정하고 원고는 고치지 않습니다(목차 쪽 번호만 예외).</p>
+        <ul><li>게이트 → 쪽 그림 → 화면 1280px·390px</li><li>기준과 비교해 원래 있던 실패와 새 실패를 나눔</li><li>게이트가 안 돌면 「검사 불가」, 통과로 적지 않음</li></ul></div>
+      <div class="panel role"><h3>manual-orchestrator · 진행</h3><p>요청을 받아 두 에이전트를 순서대로 부르고, 실패가 3번 이어지면 멈추고 사용자에게 묻습니다.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<hr>
+
+<section class="band"><div class="in">
+  <h2>게이트는 잘림을 어떻게 찾나</h2>
+  <p class="sec-p">원고를 직접 건드리지 않고 검사용 사본을 만들어, 끊기면 안 되는 덩어리마다 보이지 않는 표식을 시작과 끝에 심습니다.</p>
+  <div class="how">
+    <div>
+      <div class="pages" aria-label="A4 두 쪽에 걸친 카드와 한 쪽 안의 카드">
+        <div class="a4">
+          <div class="ln" style="top:14px;width:50%"></div><div class="ln" style="top:28px"></div><div class="ln" style="top:40px;width:80%"></div>
+          <div class="card ok" style="top:58px;height:70px"><span class="mk s k">S 3쪽</span><span class="mk e k">E 3쪽</span></div>
+          <div class="card bad" style="top:142px;height:200px"><span class="mk s x">S 3쪽</span></div>
+          <span class="pn">3</span>
+        </div>
+        <div class="a4">
+          <div class="card bad" style="top:-20px;height:84px"><span class="mk e x">E 4쪽</span></div>
+          <div class="ln" style="top:80px;width:60%"></div><div class="ln" style="top:94px"></div><div class="ln" style="top:106px;width:70%"></div>
+          <span class="pn">4</span>
+        </div>
+      </div>
+      <div class="verdict"><span><b class="y">통과</b> 시작·끝이 같은 쪽</span><span><b class="no">G2 잘림</b> 3쪽에서 시작해 4쪽에서 끝남</span></div>
+    </div>
+    <ol class="how-steps">
+      <li><div><b>덩어리를 모은다</b>인쇄 CSS에서 <code>break-inside:avoid</code> 가 걸린 선택자를 읽어 카드·상자·표 줄을 찾습니다. 새 카드 종류는 이 목록에 넣어야 검사됩니다.</div></li>
+      <li><div><b>표식을 심는다</b>각 덩어리의 맨 위에 <code>ZZG12S</code>, 맨 아래에 <code>ZZG12E</code> 같은 흰 2px 글자를 붙입니다. 제목과 바로 뒤 요소, 장 머리에도 붙입니다.</div></li>
+      <li><div><b>PDF로 뽑아 읽는다</b>크롬으로 PDF를 만들고 <code>pdftotext -bbox</code> 로 표식이 몇 쪽에 있는지 읽습니다.</div></li>
+      <li><div><b>판정한다</b>시작과 끝 쪽이 다르면 잘림, 제목과 다음 요소의 쪽이 다르면 외톨이 제목, 목차 대상의 쪽이 목차 숫자와 다르면 목차 오류입니다.</div></li>
+    </ol>
+  </div>
+</div></section>
+
+<hr>
+
+<section class="band"><div class="in">
+  <h2>게이트 12규칙</h2>
+  <p class="sec-p">하나라도 어기면 종료 코드 1, PDF는 만들지 않습니다. 결과는 <code>manual/_gate/report.md</code> 에 남습니다.</p>
+  <div class="panel scroll">
+    <table class="stack">
+      <thead><tr><th>규칙</th><th>이름</th><th>잡는 것</th><th>고치는 법</th></tr></thead>
+      <tbody>
+        <tr><td class="g" data-l="규칙">G1</td><td class="n" data-l="이름">쪽 크기</td><td data-l="잡는 것">A4가 아닌 쪽</td><td data-l="고치는 법"><code>@page{size:A4}</code> 확인</td></tr>
+        <tr><td class="g" data-l="규칙">G2</td><td class="n" data-l="이름">잘림</td><td data-l="잡는 것">카드·상자가 두 쪽에 걸침</td><td data-l="고치는 법">한 쪽보다 길면 나누고, 아니면 배치를 바꾼다</td></tr>
+        <tr><td class="g" data-l="규칙">G3</td><td class="n" data-l="이름">외톨이 제목</td><td data-l="잡는 것">제목만 쪽 끝에 남음</td><td data-l="고치는 법">제목에 <code>break-after:avoid</code>, 첫 덩어리와 묶기</td></tr>
+        <tr><td class="g" data-l="규칙">G4</td><td class="n" data-l="이름">앞붙이</td><td data-l="잡는 것">표지→비밀 표기→목차→용어→기호 순서, 앞 세 쪽이 각각 한 쪽인지</td><td data-l="고치는 법">순서를 되돌리고 넘친 쪽을 줄인다</td></tr>
+        <tr><td class="g" data-l="규칙">G5</td><td class="n" data-l="이름">빈 쪽</td><td data-l="잡는 것">마지막 쪽이 아닌데 60% 미만으로 찬 쪽</td><td data-l="고치는 법">강제 쪽 나눔을 다시 보거나, 의도라면 <code>data-gate-sparse-ok="사유"</code></td></tr>
+        <tr><td class="g" data-l="규칙">G6</td><td class="n" data-l="이름">목차</td><td data-l="잡는 것">목차 쪽 번호 ≠ 실제 쪽</td><td data-l="고치는 법"><code>--fix-toc</code></td></tr>
+        <tr><td class="g" data-l="규칙">G7</td><td class="n" data-l="이름">글자 크기</td><td data-l="잡는 것">인쇄 글자 7pt 미만(인쇄 CSS를 켜고 실제 크기로 잼)</td><td data-l="고치는 법">글자를 키우고 배치로 공간을 만든다</td></tr>
+        <tr><td class="g" data-l="규칙">G8</td><td class="n" data-l="이름">기호 정리</td><td data-l="잡는 것">기호 정리에 없는 그림 표시·글자 기호</td><td data-l="고치는 법">본문·<code>#symbols</code>·<code>gate_config.json</code> 세 곳을 맞춘다</td></tr>
+        <tr><td class="g" data-l="규칙">G9</td><td class="n" data-l="이름">비밀 표기</td><td data-l="잡는 것">한국어·영어·베트남어 비밀 유지·무단 변경 금지 문구</td><td data-l="고치는 법">세 언어 상자와 두 문단 복구</td></tr>
+        <tr><td class="g" data-l="규칙">G10</td><td class="n" data-l="이름">화면 코드</td><td data-l="잡는 것">본문에 적힌 설계 화면 코드</td><td data-l="고치는 법">화면 이름·메뉴 경로로 바꾼다</td></tr>
+        <tr><td class="g" data-l="규칙">G11</td><td class="n" data-l="이름">글꼴</td><td data-l="잡는 것">PDF에 내장되지 않은 글꼴</td><td data-l="고치는 법">글꼴 링크·<code>font-family</code> 확인</td></tr>
+        <tr><td class="g" data-l="규칙">G12</td><td class="n" data-l="이름">회사명</td><td data-l="잡는 것">한국어 「크레플 (주)」, 외국어 「CREFLE inc.」가 아닌 표기</td><td data-l="고치는 법"><code>gate_config.json</code> 의 <code>company</code> 대로 쓴다</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<hr>
+
+<section class="band"><div class="in">
+  <h2>쓰는 법</h2>
+  <p class="sec-p">명령은 저장소 최상위 기준입니다. <code>manual/</code> 에서 열었으면 앞의 <code>manual/</code> 를 뺍니다. 크롬, poppler(<code>pdftotext</code>·<code>pdffonts</code>), 인터넷(Google Fonts)이 있어야 합니다. 크롬 경로는 맥 기본값이라 다른 OS에서는 <code>gate_config.json</code> 의 <code>chrome</code> 을 고칩니다.</p>
+  <div class="two">
+    <div class="panel cmd"><h3>원고를 고친 뒤</h3><p>검사하고, 통과하면 PDF까지 만듭니다.</p>
+<pre>python3 manual/tools/manual_gate.py manual/overview-final.html --fix-toc
+python3 manual/tools/manual_gate.py manual/overview-final.html \
+  --fix-toc --out manual/overview-final-a4.pdf</pre></div>
+    <div class="panel cmd"><h3>눈으로 확인할 때</h3><p>그림은 <code>manual/_gate/</code> 아래에만 생깁니다.</p>
+<pre>python3 manual/tools/snap.py manual/overview-final.html
+python3 manual/tools/snap.py manual/overview-final.html \
+  --pages 4,7 --dpi 110 --no-screen</pre></div>
+    <div class="panel cmd"><h3>게이트나 설정을 고친 뒤</h3><p>게이트가 무뎌지지 않았는지 봅니다. 하나라도 「실패」면 게이트가 약해진 것입니다.</p>
+<pre>python3 manual/tools/test_gate.py manual/overview-final.html</pre>
+      <div class="tests" aria-label="일부러 깨는 사례">
+        <div><b>G2</b>카드를 한 쪽보다 길게</div><div><b>G8</b>★ 기호 넣기</div><div><b>G10</b>화면 코드 넣기</div><div><b>G9</b>베트남어 문구 빼기</div><div><b>G7</b>글자 7px</div><div><b>G5</b>억지 쪽 나눔</div><div><b>G6</b>목차 99쪽</div><div><b>G4</b>비밀 표기를 목차 뒤로</div><div><b>G1</b>Letter 용지</div><div><b>G3</b>제목 뒤 쪽 나눔</div><div><b>G12</b>「CREFLE」만 쓰기</div>
+      </div>
+    </div>
+    <div class="panel cmd"><h3>Claude Code에게 맡길 때</h3><p>「매뉴얼 용어 정리에 '반납' 추가해줘」처럼 말하면 <code>manual-orchestrator</code> 가 편집→검사→PDF 순서로 진행합니다. 작업 기록은 <code>_workspace/</code> 에 <code>00_request.md</code>, <code>01_writer_changes.md</code>, <code>01_gatekeeper_report.md</code> 처럼 번호_역할_내용으로 남습니다.</p></div>
+  </div>
+</div></section>
+
+<hr>
+
+<section class="band"><div class="in">
+  <h2>누가 무엇을 바꿀 수 있나</h2>
+  <p class="sec-p">게이트를 느슨하게 만들어 통과시키는 것은 규칙 위반입니다. 기준을 바꿔야 하면 이유를 말하고 승인을 받습니다.</p>
+  <div class="panel scroll">
+    <table class="stack perm">
+      <thead><tr><th>바꾸는 것</th><th>편집 담당</th><th>검사 담당</th><th>조건</th></tr></thead>
+      <tbody>
+        <tr><td data-l="바꾸는 것">원고 내용·배치</td><td data-l="편집"><span class="y">가능</span></td><td data-l="검사"><span class="no">불가</span></td><td data-l="조건">게이트 통과까지</td></tr>
+        <tr><td data-l="바꾸는 것">목차 쪽 번호</td><td data-l="편집"><span class="y">가능</span></td><td data-l="검사"><span class="y">가능</span></td><td data-l="조건"><code>--fix-toc</code> 로만, 손으로 적지 않음</td></tr>
+        <tr><td data-l="바꾸는 것">기호 등록(<code>symbols</code>)</td><td data-l="편집"><span class="y">가능</span></td><td data-l="검사"><span class="no">불가</span></td><td data-l="조건">세 곳 동시 수정, 뒤에 <code>test_gate.py</code></td></tr>
+        <tr><td data-l="바꾸는 것">기준값·회사명(<code>gate_config.json</code>)</td><td data-l="편집"><span class="no">승인 필요</span></td><td data-l="검사"><span class="no">승인 필요</span></td><td data-l="조건">사용자 승인, <code>test_gate.py</code>, 변경 이력</td></tr>
+        <tr><td data-l="바꾸는 것">게이트 코드</td><td data-l="편집"><span class="no">승인 필요</span></td><td data-l="검사"><span class="no">승인 필요</span></td><td data-l="조건">새 규칙이면 <code>test_gate.py</code> 에 깨는 사례 추가</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<hr>
+
+<section class="band"><div class="in">
+  <h2>변경 이력</h2>
+  <div class="panel scroll" style="margin-top:12px">
+    <table class="stack">
+      <thead><tr><th>날짜</th><th>변경</th><th>사유</th></tr></thead>
+      <tbody>
+        <tr><td data-l="날짜" class="n">2026-12-05</td><td data-l="변경">초기 구성: 게이트 G1~G11, 게이트 자체 시험, 편집·검사 에이전트, 스킬 3종</td><td data-l="사유">다른 팀원이 고쳐도 규칙을 지키게</td></tr>
+        <tr><td data-l="날짜" class="n">2026-12-05</td><td data-l="변경">사용자 지정 기호 우선, 기호 등록 권한, 작업 기록 이름 통일, 기준 측정 단계, <code>snap.py</code>, 실행 위치별 경로</td><td data-l="사유">새 팀원 역할 에이전트의 시험 운용 피드백 8건</td></tr>
+        <tr><td data-l="날짜" class="n">2026-12-05</td><td data-l="변경">회사명 규칙 G12</td><td data-l="사유">사용자 지시</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="foot" style="margin-top:14px">원본 기록은 <code>manual/CLAUDE.md</code> 에 있습니다. 하네스(스킬·에이전트·게이트·기준값)가 바뀔 때만 적고, 원고 내용 변경은 <code>_workspace/</code> 기록으로 충분합니다.</p>
+</div></section>
+</body>
+</html>

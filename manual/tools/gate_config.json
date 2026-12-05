@@ -1,0 +1,126 @@
+{
+  "_설명": "manual_gate.py 설정. 기호를 새로 쓰면 symbols 에 등록하고 문서 「기호 정리」(#symbols)에 같은 key 의 data-sym 줄을 만든다.",
+  "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "page": {
+    "width_pt": 595.3,
+    "height_pt": 841.9,
+    "tolerance_pt": 2.0,
+    "margin_top_mm": 13,
+    "margin_bottom_mm": 15
+  },
+  "required_order": [
+    "cover",
+    "notice",
+    "contents",
+    "terms",
+    "symbols",
+    "overview"
+  ],
+  "single_pages": [
+    "cover",
+    "notice",
+    "contents"
+  ],
+  "notice_langs": [
+    "ko",
+    "en",
+    "vi"
+  ],
+  "notice_roles": [
+    "confidential",
+    "no-modify"
+  ],
+  "sparse_min_fill": 0.6,
+  "min_font_pt": 7.0,
+  "screen_code_pattern": "(?<![A-Za-z0-9/_-])[WPM]-(?:[A-Z]{2}|\\d{2})-\\d{2}(?![A-Za-z0-9_])",
+  "basic_chars": ".,()'\"-:;?!&",
+  "symbols": {
+    "dv": {
+      "selector": ".dv"
+    },
+    "dev-icon": {
+      "selector": "use[href='#i-web'], use[href='#i-pop'], use[href='#i-pda']"
+    },
+    "pf": {
+      "selector": ".pf"
+    },
+    "note": {
+      "selector": ".note"
+    },
+    "ch": {
+      "selector": ".ch"
+    },
+    "ch-range": {
+      "chars": "~"
+    },
+    "item": {
+      "selector": ".items > span:not(.sep)"
+    },
+    "path": {
+      "chars": "›"
+    },
+    "quote": {
+      "chars": "「」"
+    },
+    "button": {
+      "chars": "[]"
+    },
+    "has-lbl": {
+      "selector": ".has-lbl, .lbl, use[href='#i-print']"
+    },
+    "lab-chip": {
+      "selector": ".lab-name b"
+    },
+    "i-tag": {
+      "selector": "use[href='#i-tag']"
+    },
+    "i-place": {
+      "selector": "use[href='#i-place']"
+    },
+    "chev": {
+      "selector": ".zone li + li"
+    },
+    "office": {
+      "selector": ".zone a.office"
+    },
+    "seq": {
+      "selector": ".acts.seq li"
+    },
+    "stages": {
+      "selector": ".stages"
+    },
+    "i-arr": {
+      "selector": "use[href='#i-arr']"
+    },
+    "arrows": {
+      "chars": "←→"
+    },
+    "circled": {
+      "chars": "①②③④⑤⑥⑦⑧⑨⑩"
+    },
+    "middot": {
+      "chars": "·"
+    },
+    "slash": {
+      "chars": "/"
+    },
+    "dash": {
+      "chars": "—"
+    },
+    "eq": {
+      "chars": "="
+    },
+    "plus": {
+      "chars": "+"
+    },
+    "times": {
+      "chars": "×"
+    }
+  },
+  "_min_font_pt": "인쇄 CSS 를 켠 상태의 글자 크기(computed font-size × 0.75) 최솟값. 지금 가장 작은 글자는 10.5px ≈ 7.9pt.",
+  "company": {
+    "ko": "크레플 (주)",
+    "foreign": "CREFLE inc.",
+    "_설명": "한국어 문장은 「크레플 (주)」, 영어·외국어는 「CREFLE inc.」. 「크레플」「CREFLE」을 단독으로 쓰지 않는다."
+  }
+}
