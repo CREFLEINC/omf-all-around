@@ -8,7 +8,7 @@
 
 **바꿀 수 없는 것:** PDF 는 `python3 manual/tools/manual_gate.py manual/overview-final.html --fix-toc --out manual/overview-final-a4.pdf` 로만 만든다. 게이트를 통과하지 못하면 PDF 도 없다.
 
-에이전트·스킬은 이 폴더의 `.claude/` 에 있다. 저장소 최상위에서 Claude Code 를 열면 스킬은 `manual:` 접두로 보이고, 에이전트 정의를 바로 쓰려면 이 폴더(`manual/`)에서 연다.
+하네스 구조를 한눈에 보려면 `harness-guide.html` 을 브라우저로 연다. 에이전트·스킬은 이 폴더의 `.claude/` 에 있다. 저장소 최상위에서 Claude Code 를 열면 스킬은 `manual:` 접두로 보이고, 에이전트 정의를 바로 쓰려면 이 폴더(`manual/`)에서 연다.
 
 **변경 이력:**
 | 날짜 | 변경 내용 | 대상 | 사유 |
