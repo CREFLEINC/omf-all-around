@@ -1,0 +1,18 @@
+# OMF-MES 사용자 매뉴얼
+
+## 하네스: 매뉴얼 편집
+
+**목표:** 누가 고쳐도 A4 PDF 가 잘림 없이 나오고, 기호·비밀 표기·목차 규칙이 지켜지게 한다.
+
+**트리거:** 이 폴더의 매뉴얼을 고치거나 PDF 를 뽑는 작업은 `manual-orchestrator` 스킬을 따른다(규칙은 `manual-style`, 검사는 `manual-gate`). 단순 질문은 직접 답해도 된다.
+
+**바꿀 수 없는 것:** PDF 는 `python3 manual/tools/manual_gate.py manual/overview-final.html --fix-toc --out manual/overview-final-a4.pdf` 로만 만든다. 게이트를 통과하지 못하면 PDF 도 없다.
+
+에이전트·스킬은 이 폴더의 `.claude/` 에 있다. 저장소 최상위에서 Claude Code 를 열면 스킬은 `manual:` 접두로 보이고, 에이전트 정의를 바로 쓰려면 이 폴더(`manual/`)에서 연다.
+
+**변경 이력:**
+| 날짜 | 변경 내용 | 대상 | 사유 |
+|------|----------|------|------|
+| 2026-12-05 | 초기 구성: 검사 게이트(G1~G11)·게이트 자체 시험, 편집·검사 에이전트, 스타일·게이트·오케스트레이터 스킬 | 전체 | 다른 팀원이 고쳐도 A4 잘림 등 규칙을 지키게 하라는 요청 |
+| 2026-12-05 | 사용자 지정 기호 우선·기호 등록 권한 명확화, 작업 기록 이름 통일, 기준 측정 단계, 눈 검사 도구(snap.py)·범위 표, 실행 위치별 경로, 변경 이력 범위 | skills 3종, agents 2종, tools/snap.py | 시험 운용(새 팀원 역할 에이전트) 피드백 8건 |
+| 2026-12-05 | 회사명 표기 규칙(G12) 추가: 한국어 「크레플 (주)」, 외국어 「CREFLE inc.」 | tools/manual_gate.py, gate_config.json, test_gate.py, manual-style, manual-gate | 사용자 지시 |

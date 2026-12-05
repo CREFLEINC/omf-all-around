@@ -10,6 +10,10 @@
 !/scenarios/flow-1202/
 /scenarios/flow-1202/prep/login.local.md
 /scenarios/flow-1202/prep/last-run.*
+!/manual/
+/manual/_gate/
+/manual/_workspace/
+/manual/_workspace_*/
 
 **/.DS_Store
 **/.env
