@@ -18,3 +18,5 @@
 **/.DS_Store
 **/.env
 **/.env.*
+/manual/verify/runs/
+/manual/verify/env/login.local.md

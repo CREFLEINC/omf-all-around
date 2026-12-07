@@ -1,0 +1,76 @@
+{
+  "db": "omf_mes_verify",
+  "db_container": "omf-mes-lane-b-postgres",
+  "dump": "~/Downloads/omf_mes-local-20261204-1144.sql",
+  "plant_code": "PL13",
+  "ports": {
+    "server": 3350,
+    "web": 5390,
+    "pop": 5391,
+    "pda": 5394
+  },
+  "viewports": {
+    "web": {
+      "width": 1440,
+      "height": 900
+    },
+    "pop": {
+      "width": 1024,
+      "height": 768
+    },
+    "pda": {
+      "width": 360,
+      "height": 740
+    }
+  },
+  "accounts": [
+    {
+      "key": "admin",
+      "login_id": "vrf-admin",
+      "user_name": "실증 관리자",
+      "role_code": "ROLE_SYS_ADMIN",
+      "must_change_password": false
+    },
+    {
+      "key": "material",
+      "login_id": "vrf-mat01",
+      "user_name": "실증 자재담당",
+      "role_code": "VRF_MATERIAL",
+      "role": {
+        "name": "실증 자재·창고 담당",
+        "prefixes": [
+          "W-01-"
+        ],
+        "screens": [
+          "W-CO-01(계정 로그인)",
+          "W-CO-03(알림센터)",
+          "W-CO-04(공지·전달 게시/조회)",
+          "W-CO-05(통합 대시보드)",
+          "W-CO-09(결재함)",
+          "W-CO-10(비밀번호 변경)"
+        ]
+      },
+      "must_change_password": true
+    }
+  ],
+  "workers": [
+    {
+      "key": "pop",
+      "worker_no": "990101",
+      "worker_name": "실증 작업자1"
+    },
+    {
+      "key": "pda",
+      "worker_no": "990102",
+      "worker_name": "실증 작업자2"
+    }
+  ],
+  "deactivate_logins": [
+    "postman-tester",
+    "e2e-stock-reinstatement-probe",
+    "e2e-pr-probe",
+    "e2e-pr-noperm",
+    "e2e-pr-approver"
+  ],
+  "deactivate_note": "덤프에 있던 시험 계정. 실증 DB 에서만 is_active=false — 공지 확인 현황 등 화면에 시험 계정이 섞이지 않게(2026-12-06)."
+}
