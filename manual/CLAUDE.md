@@ -16,3 +16,4 @@
 | 2026-12-05 | 초기 구성: 검사 게이트(G1~G11)·게이트 자체 시험, 편집·검사 에이전트, 스타일·게이트·오케스트레이터 스킬 | 전체 | 다른 팀원이 고쳐도 A4 잘림 등 규칙을 지키게 하라는 요청 |
 | 2026-12-05 | 사용자 지정 기호 우선·기호 등록 권한 명확화, 작업 기록 이름 통일, 기준 측정 단계, 눈 검사 도구(snap.py)·범위 표, 실행 위치별 경로, 변경 이력 범위 | skills 3종, agents 2종, tools/snap.py | 시험 운용(새 팀원 역할 에이전트) 피드백 8건 |
 | 2026-12-05 | 회사명 표기 규칙(G12) 추가: 한국어 「크레플 (주)」, 외국어 「CREFLE inc.」 | tools/manual_gate.py, gate_config.json, test_gate.py, manual-style, manual-gate | 사용자 지시 |
+| 2026-12-07 | 실증 하네스 추가: 환경·현장 역할·판정·수정 에이전트, 실증 스킬, 실증 DB 도구(venv.sh·seed.cjs), 단위 카드(0장). 실행 기록(verify/runs)·로그인 값은 git 제외 | agents/verify-*, skills/manual-verify, verify/, .gitignore | 매뉴얼 단계·그림을 실제 화면 실증에서 얻으라는 지시(0장 「처음 사용하기」) |

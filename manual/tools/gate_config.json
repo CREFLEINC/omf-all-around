@@ -84,7 +84,7 @@
       "selector": ".zone a.office"
     },
     "seq": {
-      "selector": ".acts.seq li"
+      "selector": ".acts.seq li, ol.st0 > li"
     },
     "stages": {
       "selector": ".stages"

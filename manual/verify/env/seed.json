@@ -1,0 +1,32 @@
+{
+  "db": "omf_mes_verify",
+  "plant": "PL13",
+  "accounts": [
+    {
+      "key": "admin",
+      "login_id": "vrf-admin",
+      "user_name": "실증 관리자",
+      "role": "시스템 운영자",
+      "must_change_password": false
+    },
+    {
+      "key": "material",
+      "login_id": "vrf-mat01",
+      "user_name": "실증 자재담당",
+      "role": "실증 자재·창고 담당",
+      "must_change_password": true
+    }
+  ],
+  "workers": [
+    {
+      "key": "pop",
+      "worker_no": "990101",
+      "worker_name": "실증 작업자1"
+    },
+    {
+      "key": "pda",
+      "worker_no": "990102",
+      "worker_name": "실증 작업자2"
+    }
+  ]
+}
