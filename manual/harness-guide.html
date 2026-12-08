@@ -121,7 +121,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
     <div class="stations">
       <div class="st"><div class="no">0–1</div><h3>요청 정리</h3><p>이전 기록을 읽고, 바꿀 것을 적고, 고치기 전에 게이트로 기준을 잰다.</p><span class="who">오케스트레이터</span></div>
       <div class="st"><div class="no">2</div><h3>편집</h3><p>원고를 고친다. 새 기호는 본문·기호 정리·등록부 세 곳에.</p><span class="who">manual-writer</span></div>
-      <div class="st gate"><div class="no">3</div><h3>검사</h3><p>게이트 12규칙 + 쪽 그림·화면 눈 확인. 실패면 편집으로.</p><span class="who">manual-gatekeeper</span></div>
+      <div class="st gate"><div class="no">3</div><h3>검사</h3><p>게이트 13규칙 + 쪽 그림·화면 눈 확인. 실패면 편집으로.</p><span class="who">manual-gatekeeper</span></div>
       <div class="st out"><div class="no">4</div><h3>PDF 출력</h3><p>게이트 <code>--out</code> 으로만. 통과 못 하면 PDF도 없다.</p><span class="who">오케스트레이터</span></div>
       <div class="st"><div class="no">5</div><h3>보고</h3><p>바꾼 것, 쪽 구성, 확인할 것, 원어민 검토 필요 문구.</p><span class="who">오케스트레이터</span></div>
     </div>
@@ -154,19 +154,23 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
                 <li><span class="f">manual-orchestrator</span> <span class="tag rule">순서</span> <span class="d">편집→검사→출력 흐름</span></li>
                 <li><span class="f">manual-style</span> <span class="tag rule">규칙</span> <span class="d">문서 순서, A4 설계, 글쓰기, 기호, 회사명</span></li>
                 <li><span class="f">manual-gate</span> <span class="tag rule">검사법</span> <span class="d">게이트 실행, 실패 해석, 눈 검사 범위</span></li>
+                <li><span class="f">manual-verify</span> <span class="tag rule">실증</span> <span class="d">실제 화면으로 단위 실증 → 스크린샷·좌표 기록 → 편집으로 넘김</span></li>
               </ul></li>
             <li><span class="f">.claude/agents/</span>
               <ul>
                 <li><span class="f">manual-writer</span> <span class="tag who">편집</span></li>
                 <li><span class="f">manual-gatekeeper</span> <span class="tag who">검사</span></li>
+                <li><span class="f">verify-env · operator · judge · fixer</span> <span class="tag who">실증</span></li>
               </ul></li>
             <li><span class="f">tools/</span>
               <ul>
-                <li><span class="f">manual_gate.py</span> <span class="tag gate">관문</span> <span class="d">12규칙 검사, 목차 쪽 번호 고침, PDF 출력</span></li>
+                <li><span class="f">manual_gate.py</span> <span class="tag gate">관문</span> <span class="d">13규칙 검사, 목차 쪽 번호 고침, PDF 출력</span></li>
                 <li><span class="f">gate_config.json</span> <span class="d">기준값, 기호 등록부, 회사명</span></li>
                 <li><span class="f">test_gate.py</span> <span class="d">게이트 자체 시험</span></li>
                 <li><span class="f">snap.py</span> <span class="d">쪽 그림·화면 그림</span></li>
+                <li><span class="f">boxes.py</span> <span class="d">실증 좌표 기록: 이름 주기·복사·가림·짝표 좌표 찾기·맞음 점수</span></li>
               </ul></li>
+            <li><span class="f">verify/env/shot.js</span> <span class="d">스크린샷과 같은 순간의 화면 요소 좌표를 남기는 촬영 스크립트</span></li>
             <li><span class="f">_gate/ · _workspace/</span> <span class="d">검사 결과·작업 기록(커밋하지 않음)</span></li>
           </ul></li>
       </ul>
@@ -215,7 +219,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 <hr>
 
 <section class="band"><div class="in">
-  <h2>게이트 12규칙</h2>
+  <h2>게이트 13규칙</h2>
   <p class="sec-p">하나라도 어기면 종료 코드 1, PDF는 만들지 않습니다. 결과는 <code>manual/_gate/report.md</code> 에 남습니다.</p>
   <div class="panel scroll">
     <table class="stack">
@@ -225,7 +229,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
         <tr><td class="g" data-l="규칙">G2</td><td class="n" data-l="이름">잘림</td><td data-l="잡는 것">카드·상자가 두 쪽에 걸침</td><td data-l="고치는 법">한 쪽보다 길면 나누고, 아니면 배치를 바꾼다</td></tr>
         <tr><td class="g" data-l="규칙">G3</td><td class="n" data-l="이름">외톨이 제목</td><td data-l="잡는 것">제목만 쪽 끝에 남음</td><td data-l="고치는 법">제목에 <code>break-after:avoid</code>, 첫 덩어리와 묶기</td></tr>
         <tr><td class="g" data-l="규칙">G4</td><td class="n" data-l="이름">앞붙이</td><td data-l="잡는 것">표지→비밀 표기→목차→용어→기호 순서, 앞 세 쪽이 각각 한 쪽인지</td><td data-l="고치는 법">순서를 되돌리고 넘친 쪽을 줄인다</td></tr>
-        <tr><td class="g" data-l="규칙">G5</td><td class="n" data-l="이름">빈 쪽</td><td data-l="잡는 것">마지막 쪽이 아닌데 60% 미만으로 찬 쪽</td><td data-l="고치는 법">강제 쪽 나눔을 다시 보거나, 의도라면 <code>data-gate-sparse-ok="사유"</code></td></tr>
+        <tr><td class="g" data-l="규칙">G5</td><td class="n" data-l="이름">빈 쪽</td><td data-l="잡는 것">마지막 쪽이 아닌데 60% 미만으로 찬 쪽(장면으로 끝나는 쪽은 50%)</td><td data-l="고치는 법">강제 쪽 나눔을 다시 보거나, 의도라면 <code>data-gate-sparse-ok="사유"</code>. 장면 쪽은 장면을 합치거나 상자를 당긴다</td></tr>
         <tr><td class="g" data-l="규칙">G6</td><td class="n" data-l="이름">목차</td><td data-l="잡는 것">목차 쪽 번호 ≠ 실제 쪽</td><td data-l="고치는 법"><code>--fix-toc</code></td></tr>
         <tr><td class="g" data-l="규칙">G7</td><td class="n" data-l="이름">글자 크기</td><td data-l="잡는 것">인쇄 글자 7pt 미만(인쇄 CSS를 켜고 실제 크기로 잼)</td><td data-l="고치는 법">글자를 키우고 배치로 공간을 만든다</td></tr>
         <tr><td class="g" data-l="규칙">G8</td><td class="n" data-l="이름">기호 정리</td><td data-l="잡는 것">기호 정리에 없는 그림 표시·글자 기호</td><td data-l="고치는 법">본문·<code>#symbols</code>·<code>gate_config.json</code> 세 곳을 맞춘다</td></tr>
@@ -233,6 +237,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
         <tr><td class="g" data-l="규칙">G10</td><td class="n" data-l="이름">화면 코드</td><td data-l="잡는 것">본문에 적힌 설계 화면 코드</td><td data-l="고치는 법">화면 이름·메뉴 경로로 바꾼다</td></tr>
         <tr><td class="g" data-l="규칙">G11</td><td class="n" data-l="이름">글꼴</td><td data-l="잡는 것">PDF에 내장되지 않은 글꼴</td><td data-l="고치는 법">글꼴 링크·<code>font-family</code> 확인</td></tr>
         <tr><td class="g" data-l="규칙">G12</td><td class="n" data-l="이름">회사명</td><td data-l="잡는 것">한국어 「크레플 (주)」, 외국어 「CREFLE inc.」가 아닌 표기</td><td data-l="고치는 법"><code>gate_config.json</code> 의 <code>company</code> 대로 쓴다</td></tr>
+        <tr><td class="g" data-l="규칙">G13</td><td class="n" data-l="이름">장면 판면</td><td data-l="잡는 것">잘라 낸 그림, 그림 밖 짝표, 가·나·다 빠짐·순서, 그림·범례 짝 어긋남. 그림 옆 실증 좌표 기록(<code>.boxes.json</code>)이 있으면 짝표가 기록된 화면 요소를 감싸지 않음(실패)·범례 글자가 그 자리 화면 글자와 다름(경고)</td><td data-l="고치는 법">화면 전체를 싣고, 짝표 좌표는 <code>boxes.py find</code> 가 내준 값으로 잡는다(기록 없으면 PIL 확대)</td></tr>
       </tbody>
     </table>
   </div>
@@ -255,7 +260,7 @@ python3 manual/tools/snap.py manual/overview-final.html \
     <div class="panel cmd"><h3>게이트나 설정을 고친 뒤</h3><p>게이트가 무뎌지지 않았는지 봅니다. 하나라도 「실패」면 게이트가 약해진 것입니다.</p>
 <pre>python3 manual/tools/test_gate.py manual/overview-final.html</pre>
       <div class="tests" aria-label="일부러 깨는 사례">
-        <div><b>G2</b>카드를 한 쪽보다 길게</div><div><b>G8</b>★ 기호 넣기</div><div><b>G10</b>화면 코드 넣기</div><div><b>G9</b>베트남어 문구 빼기</div><div><b>G7</b>글자 7px</div><div><b>G5</b>억지 쪽 나눔</div><div><b>G6</b>목차 99쪽</div><div><b>G4</b>비밀 표기를 목차 뒤로</div><div><b>G1</b>Letter 용지</div><div><b>G3</b>제목 뒤 쪽 나눔</div><div><b>G12</b>「CREFLE」만 쓰기</div>
+        <div><b>G2</b>카드를 한 쪽보다 길게</div><div><b>G8</b>★ 기호 넣기</div><div><b>G10</b>화면 코드 넣기</div><div><b>G9</b>베트남어 문구 빼기</div><div><b>G7</b>글자 7px</div><div><b>G5</b>억지 쪽 나눔</div><div><b>G6</b>목차 99쪽</div><div><b>G4</b>비밀 표기를 목차 뒤로</div><div><b>G1</b>Letter 용지</div><div><b>G3</b>제목 뒤 쪽 나눔</div><div><b>G12</b>「CREFLE」만 쓰기</div><div><b>G13</b>그림 자르기</div><div><b>G13</b>짝표를 그림 밖으로</div><div><b>G13</b>범례 「가」 빼기</div><div><b>G13</b>가·나 순서 바꾸기</div><div><b>G13</b>짝표를 기록과 다른 자리로</div><div><b>G5</b>장면 쪽 50% 미만</div>
       </div>
     </div>
     <div class="panel cmd"><h3>Claude Code에게 맡길 때</h3><p>「매뉴얼 용어 정리에 '반납' 추가해줘」처럼 말하면 <code>manual-orchestrator</code> 가 편집→검사→PDF 순서로 진행합니다. 작업 기록은 <code>_workspace/</code> 에 <code>00_request.md</code>, <code>01_writer_changes.md</code>, <code>01_gatekeeper_report.md</code> 처럼 번호_역할_내용으로 남습니다.</p></div>
@@ -292,6 +297,9 @@ python3 manual/tools/snap.py manual/overview-final.html \
         <tr><td data-l="날짜" class="n">2026-12-05</td><td data-l="변경">초기 구성: 게이트 G1~G11, 게이트 자체 시험, 편집·검사 에이전트, 스킬 3종</td><td data-l="사유">다른 팀원이 고쳐도 규칙을 지키게</td></tr>
         <tr><td data-l="날짜" class="n">2026-12-05</td><td data-l="변경">사용자 지정 기호 우선, 기호 등록 권한, 작업 기록 이름 통일, 기준 측정 단계, <code>snap.py</code>, 실행 위치별 경로</td><td data-l="사유">새 팀원 역할 에이전트의 시험 운용 피드백 8건</td></tr>
         <tr><td data-l="날짜" class="n">2026-12-05</td><td data-l="변경">회사명 규칙 G12</td><td data-l="사유">사용자 지시</td></tr>
+        <tr><td data-l="날짜" class="n">2026-12-07</td><td data-l="변경">실증 하네스: 환경·현장 역할·판정·수정 에이전트, <code>manual-verify</code></td><td data-l="사유">매뉴얼 단계·그림을 실제 화면 실증에서 얻으라는 지시</td></tr>
+        <tr><td data-l="날짜" class="n">2026-12-07</td><td data-l="변경">장면 판면: G13, G5 장면 쪽 50%, 자체 시험 5사례</td><td data-l="사유">「스크린샷이 작다」 피드백 → 시안 B2 선택</td></tr>
+        <tr><td data-l="날짜" class="n">2026-12-08</td><td data-l="변경">실증 촬영 때 좌표 기록(<code>shot.js</code>·<code>boxes.py</code>), G13 이 기록과 짝표를 맞춰 봄, 앞붙이·개요 장 머리를 장면 판면 모양으로</td><td data-l="사유">사용자 지시: 「촬영 시점에 좌표를 남기고 G13 갱신」 「나머지 장도 맞춰」</td></tr>
       </tbody>
     </table>
   </div>
