@@ -46,7 +46,7 @@ verify-env 에게: `venv.sh status`, 두 저장소 main 최신 확인, 필요하
 5. `runs/{run}/progress.md` 에 단위 줄을 갱신(상태, 스크린샷 수, 발견 수, 수정 PR, 보류 사유).
 
 ### 2. 매뉴얼로 넘기기
-통과한 단위만. 수행자 기록의 단계 표와 「매뉴얼 사용」 표시된 스크린샷을 `manual-orchestrator` 로 넘긴다. 스크린샷은 `manual/img/{장}/{unit}-{nn}.png` 로 복사해 원고에서 쓴다(가림 필요 표시된 장은 가린 뒤).
+통과한 단위만. 수행자 기록의 단계 표와 「매뉴얼 사용」 표시된 스크린샷을 `manual-orchestrator` 로 넘긴다. 스크린샷은 `python3 manual/tools/boxes.py copy <runs 그림> manual/img/{장}/{unit}-{nn}.png` 로 **좌표 기록(`.boxes.json`)과 함께** 복사해 원고에서 쓴다. 가림 필요 표시된 장은 가린 뒤, 가린 상자마다 `boxes.py redact <img 그림> x,y,w,h …` 로 그 자리의 요소(거래처·사람 이름 글자)를 좌표 기록에서도 지운다 — 기록에 이름이 남으면 가린 의미가 없다.
 
 ### 3. 보고 (사용자에게, 한국어)
 - 단위별 결과 표(통과·보류·실패), 찍은 스크린샷 수

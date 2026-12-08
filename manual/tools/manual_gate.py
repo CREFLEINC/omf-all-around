@@ -7,7 +7,8 @@ HTML 원고를 A4 PDF 로 뽑아 아래 규칙을 검사한다. 하나라도 어
   G2 잘림         끊기면 안 되는 요소(인쇄 CSS 의 break-inside:avoid)가 두 쪽에 걸치지 않는다
   G3 외톨이 제목   제목(h2~h5)이 쪽 끝에 홀로 남지 않는다
   G4 앞붙이       표지·비밀문서 표기·목차가 이 순서로 각각 한 쪽, 그 뒤 용어 정리·기호 정리
-  G5 빈 쪽        마지막 쪽이 아닌데 절반 넘게 빈 쪽이 없다(data-gate-sparse-ok 로 사유를 적은 곳은 예외)
+  G5 빈 쪽        마지막 쪽이 아닌데 sparse_min_fill 보다 덜 찬 쪽이 없다(data-gate-sparse-ok 로 사유를 적은 곳은 예외).
+                  장면(그림 + 단계)으로 끝나는 쪽은 scene.page_min_fill 이상이면 「장면 쪽」으로 자동 허용
   G6 목차 쪽 번호  목차의 쪽 번호가 실제 쪽과 같다(--fix-toc 로 고친다)
   G7 글자 크기     인쇄 글자가 min_font_pt 보다 작지 않다
   G8 기호 정리     문서에 쓴 그림 표시·글자 기호가 모두 「기호 정리」에 있다
@@ -15,6 +16,10 @@ HTML 원고를 A4 PDF 로 뽑아 아래 규칙을 검사한다. 하나라도 어
   G10 화면 코드    본문에 화면 코드(W-CO-02 꼴)를 적지 않는다
   G11 글꼴        PDF 글꼴이 모두 내장됐다
   G12 회사명      한국어는 「크레플 (주)」, 영어·외국어는 「CREFLE inc.」(gate_config.json company)
+  G13 장면 판면    본문 장(section.sc)의 화면 그림: 자르지 않음, 짝표 상자가 그림 안, 짝표 글자가 가·나·다… 빠짐·겹침 없음,
+                  그림 짝표 = 범례 짝표, 글 속 짝표는 그림에 있는 것만·처음 나오는 순서대로. 단계 행당 짝표가 많으면 경고.
+                  그림 옆에 실증 좌표 기록(<그림>.boxes.json)이 있으면 짝표 상자가 기록된 화면 요소를 감싸는지(맞음 점수)와
+                  범례 화면 글자가 그 요소의 글자와 같은지도 본다(manual/tools/boxes.py, scene.boxes)
 
 사용:
   python3 manual/tools/manual_gate.py manual/overview-final.html
@@ -36,13 +41,17 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import boxes as boxes_tool  # noqa: E402  실증 좌표 기록(G13)
+
 HERE = Path(__file__).resolve().parent
 MM = 72 / 25.4
 
 INSTRUMENT_JS = r"""
 (function(){
   const CFG = __CFG__;
-  const out = {keep:[], heads:[], toc:[], sparse:[], ids:{}, symbols:{used:{}, indexed:[], chars:{}, svg:{}}, notice:{}, order:[]};
+  const out = {keep:[], heads:[], toc:[], sparse:[], scenes:[], ids:{}, symbols:{used:{}, indexed:[], chars:{}, svg:{}}, notice:{}, order:[],
+               sc:{crop:[], stray:[], scenes:[]}};
   let n = 0;
   const mk = (el, kind) => {
     const id = ++n;
@@ -64,6 +73,7 @@ INSTRUMENT_JS = r"""
   const walk = (rules, inPrint) => {
     for (const r of rules) {
       if (r.type === CSSRule.MEDIA_RULE) { walk(r.cssRules, inPrint || /print/.test(r.media.mediaText)); continue; }
+      if (r.type === CSSRule.STYLE_RULE && /\.cut\b/.test(r.selectorText)) out.sc.crop.push({sec: '(CSS)', what: '자르기 규칙 `' + r.selectorText.slice(0, 60) + '`'});
       if (r.type === CSSRule.STYLE_RULE && r.style && r.style.getPropertyValue('break-inside') === 'avoid') {
         r.selectorText.split(',').forEach(s => sels.add(s.trim()));
       }
@@ -105,6 +115,48 @@ INSTRUMENT_JS = r"""
     }
     out.notice[lang].lang_attr = !!(box && box.getAttribute('lang') === lang);
   }
+  // G13 장면 판면: 본문 장(section.sc)의 그림·짝표·범례를 모은다(판정은 파이썬 쪽)
+  const txt = el => (el.textContent || '').trim();
+  const num = (el, k) => { const v = el.style.getPropertyValue(k).trim(); return v === '' ? null : parseFloat(v); };
+  document.querySelectorAll('section.sc').forEach(sec => {
+    const sid = sec.id || '(id 없음)';
+    sec.querySelectorAll('.ph.cut, .ph[style*="--x"], .ph[style*="--y"], .ph img[style]').forEach(el =>
+      out.sc.crop.push({sec: sid, what: '자르기 흔적 `' + (el.className || el.tagName.toLowerCase()) + '` ' + (el.getAttribute('style') || '').slice(0, 40)}));
+    sec.querySelectorAll('img').forEach(img => {
+      if (!img.closest('figure.scn .ph')) { out.sc.crop.push({sec: sid, what: '장면 그림 틀(figure.scn .ph) 밖의 그림 ' + img.getAttribute('src')}); return; }
+      const ph = img.closest('.ph'), cs = getComputedStyle(ph);
+      const W = parseFloat(cs.getPropertyValue('--W')), H = parseFloat(cs.getPropertyValue('--H'));
+      const iw = img.naturalWidth || parseFloat(img.getAttribute('width')), ih = img.naturalHeight || parseFloat(img.getAttribute('height'));
+      if (W && H && iw && ih && (Math.abs(iw - W) > 1 || Math.abs(ih - H) > 1))
+        out.sc.crop.push({sec: sid, what: '그림 ' + img.getAttribute('src') + ' 이 ' + iw + '×' + ih + ' — 기기 화면 ' + W + '×' + H + ' 전체가 아님(잘라 낸 그림)'});
+    });
+    sec.querySelectorAll('.mkn').forEach(m => { if (!m.closest('.scene')) out.sc.stray.push({sec: sid, l: txt(m), ctx: (m.closest('li,p,div') ? txt(m.closest('li,p,div')) : '').slice(0, 30)}); });
+    sec.querySelectorAll('.scene').forEach((scn, si) => {
+      const fn = scn.querySelector('figure.scn figcaption .fn');
+      const d = {sec: sid, name: fn ? txt(fn) : (sid + ' 장면 ' + (si + 1)), figs: scn.querySelectorAll('figure.scn').length, marks: [], key: [], keytext: {}, text: [], rows: []};
+      scn.querySelectorAll('figure.scn .ph .mk').forEach(m => {
+        const ph = m.closest('.ph'), cs = getComputedStyle(ph), i = m.querySelector('i');
+        const im = ph.querySelector('img');
+        d.marks.push({l: i ? txt(i) : '', src: im ? im.getAttribute('src') : '', x: num(m, '--x'), y: num(m, '--y'), w: num(m, '--w'), h: num(m, '--h'),
+                      W: parseFloat(cs.getPropertyValue('--W')), H: parseFloat(cs.getPropertyValue('--H'))});
+      });
+      scn.querySelectorAll('dl.key dt .mkn').forEach(m => {
+        d.key.push(txt(m));
+        // 범례 화면 글자: dt 바로 뒤 dd 의 글(작은 위치 줄 small 은 뺀다)
+        const dd = m.closest('dt').nextElementSibling;
+        if (dd && dd.tagName === 'DD') {
+          const c = dd.cloneNode(true); c.querySelectorAll('small').forEach(x => x.remove());
+          d.keytext[txt(m)] = txt(c);
+        }
+      });
+      scn.querySelectorAll('.mkn').forEach(m => { if (!m.closest('dl.key')) d.text.push(txt(m)); });
+      scn.querySelectorAll('.steps > li').forEach((li, ri) => {
+        const ls = new Set([...li.querySelectorAll('.mkn')].map(txt));
+        d.rows.push({n: ri + 1, c: ls.size, t: txt(li).slice(0, 24)});
+      });
+      out.sc.scenes.push(d);
+    });
+  });
   // 차례
   const want = CFG.required_order.map(id => document.getElementById(id));
   out.order = want.map((el, i) => el ? [...document.querySelectorAll('[id]')].indexOf(el) : -1);
@@ -118,7 +170,14 @@ INSTRUMENT_JS = r"""
   });
   ids.forEach(id => { const el = document.getElementById(id); if (el) out.ids[id] = {s: mk(el, 'S'), e: mk(el, 'E')}; });
   tocLinks.forEach(a => { const pg = a.querySelector('.pg'); out.toc.push({target: a.getAttribute('data-toc'), shown: pg ? pg.textContent.trim() : ''}); });
-  document.querySelectorAll('[data-gate-sparse-ok]').forEach(el => out.sparse.push({why: el.getAttribute('data-gate-sparse-ok'), e: mk(el, 'E')}));
+  document.querySelectorAll('[data-gate-sparse-ok]').forEach(el => out.sparse.push({why: el.getAttribute('data-gate-sparse-ok'), scene: el.matches('.scene'), e: mk(el, 'E')}));
+  // 장면 쪽(G5): 장면의 끝과 그 뒤 내용의 시작
+  document.querySelectorAll('section.sc .scene').forEach(scn => {
+    if (!scn.querySelector('figure.scn')) return;
+    let nx = scn.nextElementSibling, host = scn;
+    while (!nx && host.parentElement && host.parentElement !== document.body) { host = host.parentElement; nx = host.nextElementSibling; }
+    out.scenes.push({e: mk(scn, 'E'), next: nx ? mk(nx, 'S') : null});
+  });
   // 인쇄 글자 크기: 분석용 실행(#gate-dom)에서만 인쇄 CSS 를 화면에 켜고 잰다
   out.small = [];
   if (location.hash === '#gate-dom') {
@@ -291,8 +350,20 @@ def check(src: Path, cfg: dict, workdir: Path):
     sparse_ok = {}
     for s_ in info["sparse"]:
         p_ = pg(s_["e"], "E")
+        if s_.get("scene"):
+            # 장면 쪽은 scene.page_min_fill 로 자동 판정한다 — 장면에 붙인 사유는 받지 않는다
+            warns.append(("G5 빈 쪽", f"{p_}쪽 장면(div.scene)에 data-gate-sparse-ok 가 있습니다 — 장면 쪽은 자동 판정이라 사유를 쓰지 않습니다. 지웁니다."))
+            continue
         if p_:
             sparse_ok[p_] = s_["why"]
+    scene_cfg = cfg.get("scene", {})
+    scene_min = scene_cfg.get("page_min_fill", cfg["sparse_min_fill"])
+    scene_pages = set()  # 장면(그림 + 단계)으로 끝나는 쪽: 장면이 그 쪽에서 끝나고 뒤 내용은 다음 쪽 이후에서 시작
+    for sc_ in info.get("scenes", []):
+        a = pg(sc_["e"], "E")
+        b = pg(sc_["next"], "S") if sc_["next"] else None
+        if a and (b is None or b > a):
+            scene_pages.add(a)
     top = pc["margin_top_mm"] * MM
     for pi, (w, h, _) in enumerate(pages, 1):
         if pi == npages or pi in front:
@@ -301,10 +372,14 @@ def check(src: Path, cfg: dict, workdir: Path):
         ys = [y1 for (_, _, _, y1, _) in text_words[pi] if y1 < body_bottom - 2]
         fill = (max(ys) - top) / (body_bottom - top) if ys else 0
         if fill < cfg["sparse_min_fill"]:
-            if pi in sparse_ok:
+            if pi in scene_pages and fill >= scene_min:
+                infos.append(("G5 빈 쪽", f"{pi}쪽 {fill:.0%} 채움 — 장면 쪽(장면으로 끝나는 쪽, 기준 {scene_min:.0%})"))
+            elif pi in sparse_ok:
                 infos.append(("G5 빈 쪽", f"{pi}쪽 {fill:.0%} 채움 — 허용: {sparse_ok[pi]}"))
             else:
-                fails.append(("G5 빈 쪽", f"{pi}쪽이 {fill:.0%}만 채워졌습니다. 내용을 당기거나, 의도라면 그 쪽에서 끝나는 요소에 data-gate-sparse-ok=\"사유\"를 적습니다."))
+                why = (f" 장면으로 끝나는 쪽이지만 장면 쪽 기준 {scene_min:.0%}에도 못 미칩니다 — 장면을 합치거나 참고·주의 상자를 이 쪽으로 당깁니다(manual-style 8.7)."
+                       if pi in scene_pages else " 내용을 당기거나, 의도라면 그 쪽에서 끝나는 요소에 data-gate-sparse-ok=\"사유\"를 적습니다.")
+                fails.append(("G5 빈 쪽", f"{pi}쪽이 {fill:.0%}만 채워졌습니다." + why))
 
     # G6 목차 쪽 번호
     toc_actual = {}
@@ -348,6 +423,89 @@ def check(src: Path, cfg: dict, workdir: Path):
         fails.append(("G8 기호 정리", f"「기호 정리」의 `{k}` 가 gate_config.json 에 없습니다."))
     for k in sorted(indexed & set(reg) - used):
         warns.append(("G8 기호 정리", f"「기호 정리」의 `{k}` 를 본문에서 쓰지 않습니다. 지울지 확인하세요."))
+
+    # G13 장면 판면
+    g13 = "G13 장면 판면"
+    letters = cfg.get("scene", {}).get("letters", "가나다라마바사아자차카타파하")
+    max_marks = cfg.get("scene", {}).get("max_marks_per_step", 3)
+    sc = info.get("sc", {})
+    bcfg = cfg.get("scene", {}).get("boxes", {})
+    no_boxes, with_boxes = {}, set()
+    for c_ in sc.get("crop", []):
+        fails.append((g13, f"#{c_['sec']} 잘라 낸 그림: {c_['what']} — 화면 전체를 싣고 짝표로 가리킵니다(manual-style 8.1)."))
+    for st in sc.get("stray", []):
+        fails.append((g13, f"#{st['sec']} 장면(.scene) 밖의 글 속 짝표 「{st['l']}」 「{st['ctx']}」 — 짝표는 그림이 있는 장면 안에서만 씁니다."))
+    for d in sc.get("scenes", []):
+        nm = f"#{d['sec']} {d['name']}"
+        if d["figs"] != 1:
+            fails.append((g13, f"{nm}: 장면의 그림이 {d['figs']}장입니다 — 장면마다 그림(figure.scn) 1장."))
+        figl = [m["l"] for m in d["marks"]]
+        for m in d["marks"]:
+            vals = [m[k] for k in ("x", "y", "w", "h")]
+            if None in vals:
+                fails.append((g13, f"{nm} 짝표 「{m['l']}」: --x --y --w --h 가 다 있지 않습니다."))
+            elif not (m["W"] and m["H"]):
+                fails.append((g13, f"{nm} 짝표 「{m['l']}」: 그림 틀에 기기 크기(r-web·r-pop·r-pda)가 없습니다."))
+            elif m["x"] < 0 or m["y"] < 0 or m["w"] <= 0 or m["h"] <= 0 or m["x"] + m["w"] > m["W"] or m["y"] + m["h"] > m["H"]:
+                fails.append((g13, f"{nm} 짝표 「{m['l']}」 상자({m['x']:g},{m['y']:g},{m['w']:g}×{m['h']:g})가 그림 범위 0~{m['W']:g}×0~{m['H']:g} 밖으로 나갑니다."))
+        bad = [l for l in figl if l not in letters]
+        if bad:
+            fails.append((g13, f"{nm}: 짝표 글자가 아닌 것 {', '.join(bad)} — 가·나·다… 만 씁니다."))
+        dup = sorted({l for l in figl if figl.count(l) > 1}, key=letters.find)
+        if dup:
+            fails.append((g13, f"{nm}: 그림에 같은 짝표가 두 번 — {', '.join(dup)}"))
+        want = letters[:len(set(figl))]
+        if set(figl) - set(bad) != set(want):
+            miss = [l for l in want if l not in figl]
+            fails.append((g13, f"{nm}: 짝표가 가부터 차례로 이어지지 않습니다(빠짐 {', '.join(miss) or '없음'}, 그림 짝표 {''.join(sorted(set(figl), key=letters.find))})."))
+        key = set(d["key"])
+        if set(figl) - key:
+            fails.append((g13, f"{nm}: 그림 짝표 {', '.join(sorted(set(figl) - key, key=letters.find))} 가 범례(dl.key)에 없습니다."))
+        if key - set(figl):
+            fails.append((g13, f"{nm}: 범례 짝표 {', '.join(sorted(key - set(figl), key=letters.find))} 가 그림에 없습니다."))
+        if set(d["text"]) - set(figl):
+            fails.append((g13, f"{nm}: 글 속 짝표 {', '.join(sorted(set(d['text']) - set(figl), key=letters.find))} 가 그림에 없습니다."))
+        first = []
+        for l in d["text"]:
+            if l not in first:
+                first.append(l)
+        rank = [letters.find(l) for l in first if l in letters]
+        if rank != sorted(rank):
+            fails.append((g13, f"{nm}: 글 속 짝표가 처음 나오는 순서 {''.join(first)} — 가→나→다… 차례여야 합니다."))
+        # 짝표 ↔ 실증 좌표 기록(<그림>.boxes.json, manual/tools/boxes.py)
+        for m in d["marks"]:
+            if None in (m["x"], m["y"], m["w"], m["h"]) or not m.get("src"):
+                continue
+            png = src.parent / m["src"]  # resolve() 하지 않는다: 그림이 링크여도 좌표 기록은 원고 쪽 경로 옆에서 찾는다
+            bx = boxes_tool.load(png)
+            if bx is None:
+                no_boxes.setdefault(m["src"], 0)
+                no_boxes[m["src"]] += 1
+                continue
+            with_boxes.add(m["src"])
+            mr = (m["x"], m["y"], m["w"], m["h"])
+            score, hit, how = boxes_tool.match(mr, bx["boxes"], bcfg.get("pad", 4))
+            if not hit:  # 아무것도 못 감쌌으면 가운데가 가장 가까운 요소를 알려 준다
+                cx, cy = m["x"] + m["w"] / 2, m["y"] + m["h"] / 2
+                vis = [b for b in bx["boxes"] if not b.get("hid") and b.get("t")]
+                hit = sorted(vis, key=lambda b: (b["x"] + b["w"] / 2 - cx) ** 2 + (b["y"] + b["h"] / 2 - cy) ** 2)[:1]
+            near = " / ".join(f"「{b['t'][:20]}」({b['x']},{b['y']})" for b in hit[:3]) or "없음"
+            fix = f" `python3 manual/tools/boxes.py find manual/{m['src']} <화면 글자>` 로 좌표를 다시 잡습니다."
+            if score < bcfg.get("fail_below", 0.35):
+                fails.append((g13, f"{nm} 짝표 「{m['l']}」({m['x']:g},{m['y']:g},{m['w']:g}×{m['h']:g})가 실증 때 기록한 화면 요소와 어긋납니다 — 맞음 {score:.2f}, 가장 가까운 것 {near}.{fix}"))
+            elif score < bcfg.get("warn_below", 0.6):
+                warns.append((g13, f"{nm} 짝표 「{m['l']}」 상자가 대상({near})을 넉넉하거나 빠듯하게 감쌉니다 — 맞음 {score:.2f}({how}).{fix}"))
+            leg = d.get("keytext", {}).get(m["l"], "")
+            if score >= bcfg.get("fail_below", 0.35) and not boxes_tool.text_agrees(leg, hit):
+                warns.append((g13, f"{nm} 범례 「{m['l']}」 화면 글자 「{leg[:24]}」 가 그 자리의 화면 글자 {near} 와 다릅니다 — 범례나 짝표 자리를 확인합니다."))
+        for r_ in d["rows"]:
+            if r_["c"] > max_marks:
+                warns.append((g13, f"{nm} 단계 행 {r_['n']}번째 「{r_['t']}」 짝표 {r_['c']}개 — 단계당 {max_marks}개까지가 원칙(나눌지 판단)."))
+
+    if no_boxes:
+        infos.append((g13, f"좌표 기록(.boxes.json) 없는 그림 {len(no_boxes)}장·짝표 {sum(no_boxes.values())}개는 짝표 자리를 기계로 확인하지 못했습니다 — 검사자 눈 검사로 확인합니다. 다시 찍을 때 shot.js 로 좌표를 남깁니다."))
+    if with_boxes:
+        infos.append((g13, f"좌표 기록이 있는 그림 {len(with_boxes)}장의 짝표 자리를 기록과 맞춰 보았습니다."))
 
     # G9 비밀 표기
     for lang, roles in info["notice"].items():

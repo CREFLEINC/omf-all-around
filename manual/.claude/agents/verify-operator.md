@@ -20,7 +20,11 @@ model: opus
 - **Playwright 브라우저는 하나를 함께 쓴다.** 시작할 때 이전 역할의 로그인이 남아 있을 수 있으니, 같은 화면 포트면 로그아웃부터 한다. 끝나면 로그아웃하고 브라우저를 닫지는 않는다.
 
 ## 스크린샷
-- 단계를 **통과할 때마다** 한 장. 파일: `manual/verify/runs/{run}/{unit}/{nn}-{role}-{짧은영문}.png` (nn 은 01부터). `browser_take_screenshot` 의 `filename` 에 저장소 기준 경로를 준다. scale 은 `css`.
+- 단계를 **통과할 때마다** 한 장. 파일: `manual/verify/runs/{run}/{unit}/{nn}-{role}-{짧은영문}.png` (nn 은 01부터).
+- **찍을 때 화면 요소 좌표도 함께 남긴다**(매뉴얼 짝표 가·나·다를 이 좌표로 잡고, 게이트 G13 이 맞는지 검사한다). `browser_take_screenshot` 대신 두 단계로 찍는다:
+  1. `browser_run_code_unsafe` 에 `filename: "manual/verify/env/shot.js"` (코드는 넣지 않는다) → `manual/verify/runs/_shot/shot.png` 과 같은 순간의 `shot.boxes.json`(단추·탭·칸·표 머리·글자 요소의 원본 픽셀 좌표와 글자. 비밀번호 칸 값은 적지 않음).
+  2. 곧바로 `python3 manual/tools/boxes.py keep manual/verify/runs/{run}/{unit}/{nn}-{role}-{짧은영문}` → 그림과 `.boxes.json` 이 제 이름으로 옮겨지고, 그림 크기가 창 크기와 같은지 확인된다. 다르면 창 크기를 다시 맞추고 다시 찍는다.
+  shot.js 는 읽기만 한다(좌표를 재고 찍은 뒤 좌표 파일을 내려받기로 저장). 위 「페이지 스크립트로 대신하지 않는다」의 예외로, 조작이 아니다. 알림·확인창이 사라지기 전에 찍어야 하는 장면도 이 방식으로 바로 찍는다. 좌표가 0개거나 shot.js 가 실패하면 `browser_take_screenshot`(scale `css`)으로 그림만 찍고 기록 「발견」에 「좌표 없음」을 남긴다.
 - 매뉴얼에 쓸 장면이 되게: 알림·확인창은 사라지기 전에 찍는다, 입력값이 보이게 찍는다, 개발 도구 표시·오류 오버레이가 있으면 기록하고 그 장은 「매뉴얼 부적합」으로 표시한다.
 - 비밀번호 칸은 가려진 상태로만 찍힌다. 가려지지 않은 비밀번호가 보이면 그 장은 지우고 기록한다.
 - 라벨 출력은 실제 프린터로 보내지 않는다. 가상 프린터 미리보기나 출력 데이터를 이미지로 `.../{unit}/labels/` 에 남긴다.

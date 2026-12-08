@@ -31,6 +31,18 @@
     "no-modify"
   ],
   "sparse_min_fill": 0.6,
+  "scene": {
+    "_설명": "G13 장면 판면·G5 장면 쪽 기준(manual-style 8절). page_min_fill: 장면(그림 + 단계)으로 끝나는 쪽은 이 비율 이상 채우면 사유 없이 허용(보고 「참고」에 「장면 쪽」), 미만이면 실패. letters: 짝표 글자 차례. max_marks_per_step: 단계 행 하나의 짝표 수가 이보다 많으면 경고.",
+    "page_min_fill": 0.5,
+    "letters": "가나다라마바사아자차카타파하",
+    "max_marks_per_step": 3,
+    "boxes": {
+      "_설명": "G13 짝표 ↔ 실증 좌표 기록(<그림>.boxes.json). 맞음 점수 = 짝표 상자와 「요소 상자를 사방 pad 만큼 키운 것」의 IoU(요소 하나 또는 짝표 안 요소 묶음 중 큰 쪽). fail_below 미만이면 실패(대상과 어긋남), warn_below 미만이면 경고. 범례 화면 글자가 그 요소 글자와 다르면 경고.",
+      "pad": 4,
+      "fail_below": 0.35,
+      "warn_below": 0.6
+    }
+  },
   "min_font_pt": 7.0,
   "screen_code_pattern": "(?<![A-Za-z0-9/_-])[WPM]-(?:[A-Z]{2}|\\d{2})-\\d{2}(?![A-Za-z0-9_])",
   "basic_chars": ".,()'\"-:;?!&",
@@ -84,7 +96,7 @@
       "selector": ".zone a.office"
     },
     "seq": {
-      "selector": ".acts.seq li, ol.st0 > li"
+      "selector": ".acts.seq li, ol.steps > li"
     },
     "stages": {
       "selector": ".stages"
@@ -115,6 +127,9 @@
     },
     "times": {
       "chars": "×"
+    },
+    "mk": {
+      "selector": "figure.scn .mk, .mkn"
     }
   },
   "_min_font_pt": "인쇄 CSS 를 켠 상태의 글자 크기(computed font-size × 0.75) 최솟값. 지금 가장 작은 글자는 10.5px ≈ 7.9pt.",
